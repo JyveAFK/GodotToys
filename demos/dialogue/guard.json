@@ -1,0 +1,17 @@
+{
+	"start": "halt",
+	"nodes": {
+		"halt": {
+			"speaker": "Guard",
+			"text": "Halt! State your business.",
+			"choices": [
+				{"text": "The merchant sent me.", "next": "merchant_friend", "condition": "flag:merchant_happy"},
+				{"text": "Just passing through.", "next": "passing"},
+				{"text": "[Bribe] Here's 20 gold.", "next": "bribed", "condition": "gold>=20", "actions": ["take_gold:20", "set_flag:guard_bribed"]}
+			]
+		},
+		"merchant_friend": {"speaker": "Guard", "text": "Any friend of the merchant is welcome. Go on through.", "actions": ["set_flag:gate_open"], "next": "end"},
+		"passing": {"speaker": "Guard", "text": "Then keep walking. The gate stays shut.", "next": "end"},
+		"bribed": {"speaker": "Guard", "text": "...I didn't see anything. Gate's open.", "actions": ["set_flag:gate_open"], "next": "end"}
+	}
+}

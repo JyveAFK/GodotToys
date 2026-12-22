@@ -1,0 +1,49 @@
+{
+	"_comment": "Dialogue tree. Each node: speaker, text, then either 'next' or 'choices'. Optional: 'actions' (run when the node is shown), choice 'condition' (hide unless true) and choice 'actions'. 'end' as next finishes the conversation. 'start' is a node id, or a list of {condition, node} where the first match wins. {player_name} and {gold} are substituted.",
+	"start": [
+		{"condition": "flag:met_merchant", "node": "greet_again"},
+		{"node": "greet"}
+	],
+	"nodes": {
+		"greet": {
+			"speaker": "Merchant",
+			"text": "Welcome, {player_name}! Finest wares this side of the river.",
+			"next": "menu",
+			"actions": ["set_flag:met_merchant"]
+		},
+		"greet_again": {
+			"speaker": "Merchant",
+			"text": "Back again? You have {gold} gold to spend.",
+			"next": "menu"
+		},
+		"menu": {
+			"speaker": "Merchant",
+			"text": "What can I do for you?",
+			"choices": [
+				{"text": "Buy an apple (5 gold)", "next": "bought_apple", "condition": "gold>=5", "actions": ["take_gold:5", "give_item:apple:1"]},
+				{"text": "I can't afford anything...", "next": "pity", "condition": "gold<5"},
+				{"text": "Need any help?", "next": "quest_offer", "condition": "!quest_started:merchant_errand"},
+				{"text": "I found your gem!", "next": "quest_turn_in", "condition": "has_item:gem"},
+				{"text": "Goodbye.", "next": "bye"}
+			]
+		},
+		"bought_apple": {"speaker": "Merchant", "text": "A fine choice. Crunchy!", "next": "menu"},
+		"pity": {"speaker": "Merchant", "text": "Here, take 10 gold. Don't tell anyone.", "actions": ["give_gold:10", "set_flag:merchant_pity"], "next": "menu"},
+		"quest_offer": {
+			"speaker": "Merchant",
+			"text": "I lost a blue gem on the road. Bring it back and I'll reward you.",
+			"choices": [
+				{"text": "I'll find it.", "next": "quest_accepted", "actions": ["start_quest:merchant_errand"]},
+				{"text": "Not now.", "next": "menu"}
+			]
+		},
+		"quest_accepted": {"speaker": "Merchant", "text": "Wonderful! Check your quest log.", "next": "menu"},
+		"quest_turn_in": {
+			"speaker": "Merchant",
+			"text": "My gem! Thank you, {player_name}. Take these potions as well.",
+			"actions": ["take_item:gem:1", "give_item:potion:2", "set_flag:merchant_happy"],
+			"next": "menu"
+		},
+		"bye": {"speaker": "Merchant", "text": "Safe travels!", "next": "end"}
+	}
+}
