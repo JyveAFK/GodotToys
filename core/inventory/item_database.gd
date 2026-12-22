@@ -6,9 +6,10 @@ class_name ItemDatabase
 ## Save files store item *ids* (strings), never resources, and resolve them here
 ## on load. That keeps saves small and survives you editing the .tres files.
 ##
-## Note on exported games: .tres files are converted/remapped on export, so we
-## strip the ".remap" suffix when scanning. ResourceLoader.list_directory()
-## handles that for you in 4.4+, which is what we use.
+## Note on exported games: .tres files are converted/remapped on export, so a
+## plain DirAccess listing would only show ".remap" files. We don't strip
+## anything ourselves: ResourceLoader.list_directory() (4.4+) returns the original
+## file names as seen in the editor, which is why it's used here.
 
 const ITEMS_DIR := "res://demos/inventory/items/"
 

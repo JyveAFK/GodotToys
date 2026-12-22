@@ -2,9 +2,9 @@ class_name Inventory
 extends RefCounted
 ## Slot-based inventory model with stacking. No UI code in here.
 ##
-## Separating the *model* (this) from the *view* (inventory_ui.gd) means the
-## same inventory can be shown in a grid, a hotbar, a shop... and tested
-## without any scene (see tests/run_tests.gd).
+## Separating the *model* (this) from the *view* (demos/inventory/inventory_grid_ui.gd
+## and inventory_slot_ui.gd) means the same inventory can be shown in a grid, a
+## hotbar, a shop... and tested without any scene (see tests/run_tests.gd).
 ##
 ##   var objInv := Inventory.new(20)
 ##   var intLeftover := objInv.add_item(ItemDatabase.get_item(&"wood"), 15)
