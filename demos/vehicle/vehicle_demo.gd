@@ -16,12 +16,12 @@ const PLAYER_SCENE := preload("res://demos/player_fps/player_fps.tscn")
 const CAR_SCENE := preload("res://demos/vehicle/car.tscn")
 const BALL_CAR_SCENE := preload("res://demos/vehicle/ball_car.tscn")
 
-var player: PlayerFPS
-var car: Car
-var ball_car: BallCar
-var _active_vehicle: Node = null
-var _speed_label := Label.new()
-var _hud: PlayerHUD
+var nodPlayer: PlayerFPS
+var nodCar: Car
+var nodBallCar: BallCar
+var _nodActiveVehicle: Node = null
+var _nodSpeedLabel := Label.new()
+var _nodHud: PlayerHUD
 
 
 func _ready() -> void:
@@ -30,73 +30,73 @@ func _ready() -> void:
 	# Ramps, a bumpy section and obstacles to drive into.
 	LevelBuilder.add_ramp(self, Vector3(0, 0.6, -40), Vector3(8, 0.4, 10), 12.0)  # +angle: rises away from you along -Z
 	LevelBuilder.add_ramp(self, Vector3(30, 1.2, -20), Vector3(8, 0.4, 14), 18.0, Color(0.6, 0.4, 0.3))
-	for i in 12:  # speed bumps
-		LevelBuilder.add_box(self, Vector3(-40, 0.05, -10 - i * 3), Vector3(8, 0.3, 0.6), Color(0.9, 0.8, 0.2), null, Vector3(0, 0, 0))
-	for i in 10:
-		for j in 3:
-			LevelBuilder.add_rigid_box(self, Vector3(-20 + j * 1.05, 0.5, -20 - i * 1.05), Vector3.ONE, Color(0.9, 0.6, 0.2), 20.0)
-	for i in 12:  # slalom posts
-		LevelBuilder.add_box(self, Vector3(25, 0.75, 20 + i * 8), Vector3(0.6, 1.5, 0.6), Color(1, 0.5, 0.1))
+	for intIndex in 12:  # speed bumps
+		LevelBuilder.add_box(self, Vector3(-40, 0.05, -10 - intIndex * 3), Vector3(8, 0.3, 0.6), Color(0.9, 0.8, 0.2), null, Vector3(0, 0, 0))
+	for intIndex in 10:
+		for intInner in 3:
+			LevelBuilder.add_rigid_box(self, Vector3(-20 + intInner * 1.05, 0.5, -20 - intIndex * 1.05), Vector3.ONE, Color(0.9, 0.6, 0.2), 20.0)
+	for intIndex in 12:  # slalom posts
+		LevelBuilder.add_box(self, Vector3(25, 0.75, 20 + intIndex * 8), Vector3(0.6, 1.5, 0.6), Color(1, 0.5, 0.1))
 
-	car = CAR_SCENE.instantiate() as Car
-	car.position = Vector3(-3, 1, -6)
-	add_child(car)
+	nodCar = CAR_SCENE.instantiate() as Car
+	nodCar.position = Vector3(-3, 1, -6)
+	add_child(nodCar)
 	# Set the position BEFORE add_child: BallCar detaches its ball and model into
 	# world space (top_level) in _ready, so moving the root afterwards does nothing.
-	ball_car = BALL_CAR_SCENE.instantiate() as BallCar
-	ball_car.position = Vector3(4, 0, -6)
-	add_child(ball_car)
+	nodBallCar = BALL_CAR_SCENE.instantiate() as BallCar
+	nodBallCar.position = Vector3(4, 0, -6)
+	add_child(nodBallCar)
 
-	player = PLAYER_SCENE.instantiate() as PlayerFPS
-	add_child(player)
-	player.teleport(Vector3(0, 0.1, 2))
+	nodPlayer = PLAYER_SCENE.instantiate() as PlayerFPS
+	add_child(nodPlayer)
+	nodPlayer.teleport(Vector3(0, 0.1, 2))
 
-	_hud = PlayerHUD.new()
-	add_child(_hud)
-	_hud.connect_player(player)
-	_speed_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_speed_label.position = Vector2(-220, -70)
-	_speed_label.add_theme_font_size_override("font_size", 36)
-	_speed_label.visible = false
-	_hud.add_child(_speed_label)
+	_nodHud = PlayerHUD.new()
+	add_child(_nodHud)
+	_nodHud.connect_player(nodPlayer)
+	_nodSpeedLabel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_nodSpeedLabel.position = Vector2(-220, -70)
+	_nodSpeedLabel.add_theme_font_size_override("font_size", 36)
+	_nodSpeedLabel.visible = false
+	_nodHud.add_child(_nodSpeedLabel)
 
-	for vehicle: Node in [car, ball_car]:
-		vehicle.driver_entered.connect(_on_driver_entered.bind(vehicle))
-		vehicle.driver_exited.connect(_on_driver_exited.bind(vehicle))
-		vehicle.speed_changed.connect(func(kmh: float) -> void:
-			if vehicle == _active_vehicle:
-				_speed_label.text = "%d km/h" % kmh)
+	for nodVehicle: Node in [nodCar, nodBallCar]:
+		nodVehicle.driver_entered.connect(_on_driver_entered.bind(nodVehicle))
+		nodVehicle.driver_exited.connect(_on_driver_exited.bind(nodVehicle))
+		nodVehicle.speed_changed.connect(func(fltKmh: float) -> void:
+			if nodVehicle == _nodActiveVehicle:
+				_nodSpeedLabel.text = "%d km/h" % fltKmh)
 	add_child(preload("res://ui/pause_menu.tscn").instantiate())
 	_set_help()
 
 
-func _on_driver_entered(_driver: Node, vehicle: Node) -> void:
-	_active_vehicle = vehicle
-	player.controls_enabled = false
-	player.visible = false
-	player.process_mode = Node.PROCESS_MODE_DISABLED  # also removes it from physics
-	_hud.prompt.text = ""
-	_hud.crosshair.visible = false
-	_speed_label.visible = true
+func _on_driver_entered(_nodDriver: Node, nodVehicle: Node) -> void:
+	_nodActiveVehicle = nodVehicle
+	nodPlayer.bolControlsEnabled = false
+	nodPlayer.visible = false
+	nodPlayer.process_mode = Node.PROCESS_MODE_DISABLED  # also removes it from physics
+	_nodHud.nodPrompt.text = ""
+	_nodHud.nodCrosshair.visible = false
+	_nodSpeedLabel.visible = true
 	_set_help()
 
 
-func _on_driver_exited(_driver: Node, vehicle: Node) -> void:
-	_active_vehicle = null
-	player.process_mode = Node.PROCESS_MODE_INHERIT
-	player.visible = true
-	player.controls_enabled = true
-	player.teleport(vehicle.get_exit_position(), vehicle.get_exit_yaw())
-	player.camera.make_current()
-	_hud.crosshair.visible = true
-	_speed_label.visible = false
+func _on_driver_exited(_nodDriver: Node, nodVehicle: Node) -> void:
+	_nodActiveVehicle = null
+	nodPlayer.process_mode = Node.PROCESS_MODE_INHERIT
+	nodPlayer.visible = true
+	nodPlayer.bolControlsEnabled = true
+	nodPlayer.teleport(nodVehicle.get_exit_position(), nodVehicle.get_exit_yaw())
+	nodPlayer.nodCamera.make_current()
+	_nodHud.nodCrosshair.visible = true
+	_nodSpeedLabel.visible = false
 	_set_help()
 
 
 func _set_help() -> void:
-	if _active_vehicle == car:
+	if _nodActiveVehicle == nodCar:
 		DemoOverlay.set_help("RED car (VehicleBody3D): W/S throttle & brake/reverse  A/D steer  Space handbrake  R flip  E get out")
-	elif _active_vehicle == ball_car:
+	elif _nodActiveVehicle == nodBallCar:
 		DemoOverlay.set_help("BLUE car (rolling ball): W/S drive  A/D steer  R reset  E get out.  Try the speed bumps on the left!")
 	else:
 		DemoOverlay.set_help("Two cars: RED = VehicleBody3D simulation, BLUE = arcade rolling-ball method.\nLook at one and press E to drive.  WASD + mouse to walk")

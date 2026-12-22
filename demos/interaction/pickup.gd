@@ -1,66 +1,66 @@
 class_name Pickup
 extends Area3D
 ## A floating item you can pick up by pressing E (or by walking into it if
-## `auto_pickup` is on). Adds to GameState.inventory and announces it on the
+## `bolAutoPickup` is on). Adds to GameState.objInventory and announces it on the
 ## EventBus, which is what drives quests.
 
-signal picked_up(item: ItemData, amount: int)
+signal picked_up(item: ItemData, intAmount: int)
 
-@export var item_id: StringName = &"coin"
-@export var amount := 1
-@export var auto_pickup := false
+@export var strItemId: StringName = &"coin"
+@export var intAmount := 1
+@export var bolAutoPickup := false
 
-var _item: ItemData
-var _mesh := MeshInstance3D.new()
-var _time := randf() * TAU
+var _resItem: ItemData
+var _nodMesh := MeshInstance3D.new()
+var _fltTime := randf() * TAU
 
 
 func _ready() -> void:
 	add_to_group(&"interactable")
 	collision_layer = Layers.INTERACTABLE | Layers.PICKUP
 	collision_mask = Layers.PLAYER
-	_item = ItemDatabase.get_item(item_id)
-	var m := BoxMesh.new()
-	m.size = Vector3(0.35, 0.35, 0.35)
-	_mesh.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = _item.color if _item else Color.MAGENTA
-	mat.emission_enabled = true
-	mat.emission = mat.albedo_color * 0.4
-	_mesh.material_override = mat
-	add_child(_mesh)
-	var shape := SphereShape3D.new()
-	shape.radius = 0.5
-	var cs := CollisionShape3D.new()
-	cs.shape = shape
-	add_child(cs)
-	if auto_pickup:
-		body_entered.connect(func(body: Node3D) -> void:
-			if body is PlayerFPS:
-				interact(body))
+	_resItem = ItemDatabase.get_item(strItemId)
+	var resBoxMesh := BoxMesh.new()
+	resBoxMesh.size = Vector3(0.35, 0.35, 0.35)
+	_nodMesh.mesh = resBoxMesh
+	var resMat := StandardMaterial3D.new()
+	resMat.albedo_color = _resItem.colColor if _resItem else Color.MAGENTA
+	resMat.emission_enabled = true
+	resMat.emission = resMat.albedo_color * 0.4
+	_nodMesh.material_override = resMat
+	add_child(_nodMesh)
+	var resShape := SphereShape3D.new()
+	resShape.radius = 0.5
+	var nodCollisionShape3D := CollisionShape3D.new()
+	nodCollisionShape3D.shape = resShape
+	add_child(nodCollisionShape3D)
+	if bolAutoPickup:
+		body_entered.connect(func(nodBody: Node3D) -> void:
+			if nodBody is PlayerFPS:
+				interact(nodBody))
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	_mesh.rotation.y += delta * 1.5
-	_mesh.position.y = sin(_time * 2.0) * 0.1
+func _process(fltDelta: float) -> void:
+	_fltTime += fltDelta
+	_nodMesh.rotation.y += fltDelta * 1.5
+	_nodMesh.position.y = sin(_fltTime * 2.0) * 0.1
 
 
 func get_interaction_prompt() -> String:
-	var name_text := _item.display_name if _item else String(item_id)
-	return "Pick up %s%s" % [name_text, (" x%d" % amount) if amount > 1 else ""]
+	var strNameText := _resItem.strDisplayName if _resItem else String(strItemId)
+	return "Pick up %s%s" % [strNameText, (" x%d" % intAmount) if intAmount > 1 else ""]
 
 
-func interact(_interactor: Node) -> void:
-	if _item == null:
+func interact(_nodInteractor: Node) -> void:
+	if _resItem == null:
 		return
-	var leftover := GameState.inventory.add_item(_item, amount)
-	if leftover == amount:
+	var intLeftover := GameState.objInventory.add_item(_resItem, intAmount)
+	if intLeftover == intAmount:
 		return  # inventory full: leave it where it is
-	EventBus.item_picked_up.emit(item_id, amount - leftover)
-	picked_up.emit(_item, amount - leftover)
+	EventBus.item_picked_up.emit(strItemId, intAmount - intLeftover)
+	picked_up.emit(_resItem, intAmount - intLeftover)
 	AudioManager.play_sfx(AudioManager.beep(1100.0, 0.07))
-	if leftover > 0:
-		amount = leftover
+	if intLeftover > 0:
+		intAmount = intLeftover
 	else:
 		queue_free()

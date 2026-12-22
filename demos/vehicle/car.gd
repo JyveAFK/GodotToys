@@ -14,36 +14,36 @@ extends VehicleBody3D
 ##   * VehicleBody3D drives along +Z (unlike cameras/characters, which face -Z),
 ##     so model your car with its nose pointing +Z.
 
-signal driver_entered(driver: Node)
-signal driver_exited(driver: Node)
+signal driver_entered(nodDriver: Node)
+signal driver_exited(nodDriver: Node)
 signal speed_changed(kmh: float)
 
-@export var max_engine_force := 3000.0
-@export var max_brake := 12.0
-@export var max_steer_deg := 32.0
-@export var steer_speed := 3.0            ## how fast the wheels turn (radians/sec-ish)
-@export var high_speed_steer_scale := 0.35 ## steering multiplier at top speed
-@export var top_speed_kmh := 120.0
-@export var grip := 3.0
-@export var handbrake_grip := 0.9
+@export var fltMaxEngineForce := 3000.0
+@export var fltMaxBrake := 12.0
+@export var fltMaxSteerDeg := 32.0
+@export var fltSteerSpeed := 3.0            ## how fast the wheels turn (radians/sec-ish)
+@export var fltHighSpeedSteerScale := 0.35 ## steering multiplier at top speed
+@export var fltTopSpeedKmh := 120.0
+@export var fltGrip := 3.0
+@export var fltHandbrakeGrip := 0.9
 
-var driver: Node = null
-var _entered_frame := -1  ## ignore the key press that got us in
-var _rear_wheels: Array[VehicleWheel3D] = []
+var nodDriver: Node = null
+var _intEnteredFrame := -1  ## ignore the key press that got us in
+var _nodRearWheelArray: Array[VehicleWheel3D] = []
 
-@onready var camera: Camera3D = $ChaseCamera
+@onready var nodCamera: Camera3D = $ChaseCamera
 
 
 func _ready() -> void:
 	add_to_group(&"interactable")
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.3, 0)
-	for child in get_children():
-		if child is VehicleWheel3D:
-			var w := child as VehicleWheel3D
-			w.wheel_friction_slip = grip
-			if w.use_as_traction:
-				_rear_wheels.append(w)
+	for nodChild in get_children():
+		if nodChild is VehicleWheel3D:
+			var nodVehicleWheel3D := nodChild as VehicleWheel3D
+			nodVehicleWheel3D.wheel_friction_slip = fltGrip
+			if nodVehicleWheel3D.use_as_traction:
+				_nodRearWheelArray.append(nodVehicleWheel3D)
 
 
 # --- interactable contract ----------------------------------------------
@@ -53,27 +53,27 @@ func get_interaction_prompt() -> String:
 	return "Drive"
 
 
-func can_interact(_interactor: Node) -> bool:
-	return driver == null
+func can_interact(_nodInteractor: Node) -> bool:
+	return nodDriver == null
 
 
-func interact(interactor: Node) -> void:
-	enter(interactor)
+func interact(nodInteractor: Node) -> void:
+	enter(nodInteractor)
 
 
-func enter(new_driver: Node) -> void:
-	driver = new_driver
-	_entered_frame = Engine.get_process_frames()
-	camera.make_current()
-	driver_entered.emit(driver)
+func enter(nodNewDriver: Node) -> void:
+	nodDriver = nodNewDriver
+	_intEnteredFrame = Engine.get_process_frames()
+	nodCamera.make_current()
+	driver_entered.emit(nodDriver)
 
 
 func exit() -> void:
-	var old := driver
-	driver = null
-	brake = max_brake * 0.5
+	var nodOld := nodDriver
+	nodDriver = null
+	brake = fltMaxBrake * 0.5
 	engine_force = 0.0
-	driver_exited.emit(old)
+	driver_exited.emit(nodOld)
 
 
 func get_exit_yaw() -> float:
@@ -88,54 +88,54 @@ func get_exit_position() -> Vector3:
 # --- driving -------------------------------------------------------------
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if driver == null:
+func _unhandled_input(resEvent: InputEvent) -> void:
+	if nodDriver == null:
 		return
-	if event.is_action_pressed(&"interact") and Engine.get_process_frames() != _entered_frame:
+	if resEvent.is_action_pressed(&"interact") and Engine.get_process_frames() != _intEnteredFrame:
 		exit()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"reset"):
+	elif resEvent.is_action_pressed(&"reset"):
 		reset_upright()
 
 
-func _physics_process(delta: float) -> void:
-	var kmh := linear_velocity.length() * 3.6
-	speed_changed.emit(kmh)
-	if driver == null:
-		steering = move_toward(steering, 0.0, steer_speed * delta)
+func _physics_process(fltDelta: float) -> void:
+	var fltKmh := linear_velocity.length() * 3.6
+	speed_changed.emit(fltKmh)
+	if nodDriver == null:
+		steering = move_toward(steering, 0.0, fltSteerSpeed * fltDelta)
 		return
 
-	var throttle := Input.get_action_strength(&"move_forward") - Input.get_action_strength(&"move_back")
-	var forward_speed := global_basis.z.dot(linear_velocity)  # + forward, - reversing
+	var fltThrottle := Input.get_action_strength(&"move_forward") - Input.get_action_strength(&"move_back")
+	var fltForwardSpeed := global_basis.z.dot(linear_velocity)  # + forward, - reversing
 
 	# Pressing "back" while rolling forward brakes; once (nearly) stopped it reverses.
-	if throttle < 0.0 and forward_speed > 1.0:
+	if fltThrottle < 0.0 and fltForwardSpeed > 1.0:
 		engine_force = 0.0
-		brake = max_brake * -throttle
-	elif throttle > 0.0 and forward_speed < -1.0:
+		brake = fltMaxBrake * -fltThrottle
+	elif fltThrottle > 0.0 and fltForwardSpeed < -1.0:
 		engine_force = 0.0
-		brake = max_brake * throttle
+		brake = fltMaxBrake * fltThrottle
 	else:
 		brake = 0.0
-		var limiter := 1.0 - clampf(absf(kmh) / top_speed_kmh, 0.0, 1.0)
-		engine_force = throttle * max_engine_force * limiter
+		var fltLimiter := 1.0 - clampf(absf(fltKmh) / fltTopSpeedKmh, 0.0, 1.0)
+		engine_force = fltThrottle * fltMaxEngineForce * fltLimiter
 
 	# Note the sign: in Godot +steering turns left, so "move_left" is positive.
-	var steer_input := Input.get_axis(&"move_right", &"move_left")
-	var speed_factor := lerpf(1.0, high_speed_steer_scale, clampf(kmh / top_speed_kmh, 0.0, 1.0))
-	var target := deg_to_rad(max_steer_deg) * steer_input * speed_factor
-	steering = move_toward(steering, target, steer_speed * delta)
+	var fltSteerInput := Input.get_axis(&"move_right", &"move_left")
+	var fltSpeedFactor := lerpf(1.0, fltHighSpeedSteerScale, clampf(fltKmh / fltTopSpeedKmh, 0.0, 1.0))
+	var fltTarget := deg_to_rad(fltMaxSteerDeg) * fltSteerInput * fltSpeedFactor
+	steering = move_toward(steering, fltTarget, fltSteerSpeed * fltDelta)
 
-	var hand := Input.is_action_pressed(&"handbrake")
-	for w in _rear_wheels:
-		w.wheel_friction_slip = handbrake_grip if hand else grip
-	if hand:
-		brake = maxf(brake, max_brake * 0.3)
+	var bolHand := Input.is_action_pressed(&"handbrake")
+	for nodVehicleWheel3D in _nodRearWheelArray:
+		nodVehicleWheel3D.wheel_friction_slip = fltHandbrakeGrip if bolHand else fltGrip
+	if bolHand:
+		brake = maxf(brake, fltMaxBrake * 0.3)
 
 
 ## Flips the car back onto its wheels (stuck on its roof).
 func reset_upright() -> void:
-	var yaw := global_rotation.y
-	global_transform = Transform3D(Basis(Vector3.UP, yaw), global_position + Vector3.UP * 1.5)
+	var fltYaw := global_rotation.y
+	global_transform = Transform3D(Basis(Vector3.UP, fltYaw), global_position + Vector3.UP * 1.5)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO

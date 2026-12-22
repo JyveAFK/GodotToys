@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_item")
-id = &"sword"
-display_name = "Iron Sword"
-description = "A reliable blade."
-type = 1
-color = Color(0.75, 0.78, 0.85, 1)
-max_stack = 1
-value = 50
-heal_amount = 0.0
+strId = &"sword"
+strDisplayName = "Iron Sword"
+strDescription = "A reliable blade."
+intType = 1
+colColor = Color(0.75, 0.78, 0.85, 1)
+intMaxStack = 1
+intValue = 50
+fltHealAmount = 0.0

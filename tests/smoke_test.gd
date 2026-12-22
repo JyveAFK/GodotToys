@@ -4,27 +4,27 @@ extends Node
 ##     godot res://tests/smoke_test.tscn            (with a window)
 ##     godot --headless res://tests/smoke_test.tscn (no window; shaders not compiled)
 
-@export var seconds_per_demo := 1.5
+@export var fltSecondsPerDemo := 1.5
 
 
 func _ready() -> void:
 	await get_tree().process_frame  # can't add scenes while root is still setting up
-	var demos := DemoRegistry.DEMOS
-	var start := Time.get_ticks_msec()
-	for i in demos.size():
-		var d: Dictionary = demos[i]
-		print("[smoke] (%d/%d) %3d%%  %s  (%s)" % [i + 1, demos.size(), roundi(100.0 * i / demos.size()), d.name, d.path])
-		var scene := load(d.path) as PackedScene
-		if scene == null:
-			printerr("[smoke]   FAILED to load %s" % d.path)
+	var dicDemoArray := DemoRegistry.DEMOS
+	var intStart := Time.get_ticks_msec()
+	for intIndex in dicDemoArray.size():
+		var dicDemo: Dictionary = dicDemoArray[intIndex]
+		print("[smoke] (%d/%d) %3d%%  %s  (%s)" % [intIndex + 1, dicDemoArray.size(), roundi(100.0 * intIndex / dicDemoArray.size()), dicDemo.name, dicDemo.path])
+		var resScene := load(dicDemo.path) as PackedScene
+		if resScene == null:
+			printerr("[smoke]   FAILED to load %s" % dicDemo.path)
 			continue
-		var inst := scene.instantiate()
-		get_tree().root.add_child(inst)
-		get_tree().current_scene = inst
-		await get_tree().create_timer(seconds_per_demo).timeout
+		var nodInst := resScene.instantiate()
+		get_tree().root.add_child(nodInst)
+		get_tree().current_scene = nodInst
+		await get_tree().create_timer(fltSecondsPerDemo).timeout
 		get_tree().paused = false
-		inst.queue_free()
+		nodInst.queue_free()
 		await get_tree().process_frame
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("[smoke] 100%%  finished %d demos in %.1fs" % [demos.size(), (Time.get_ticks_msec() - start) / 1000.0])
+	print("[smoke] 100%%  finished %d demos in %.1fs" % [dicDemoArray.size(), (Time.get_ticks_msec() - intStart) / 1000.0])
 	get_tree().quit()

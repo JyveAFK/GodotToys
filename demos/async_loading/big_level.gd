@@ -5,12 +5,12 @@ extends Node3D
 
 func _ready() -> void:
 	LevelBuilder.add_environment(self)
-	var cam := Camera3D.new()
-	add_child(cam)
-	cam.position = Vector3(45, 35, 45)
-	cam.look_at(Vector3.ZERO)
-	var t := create_tween().set_loops()
-	t.tween_method(func(a: float) -> void:
-		cam.position = Vector3(cos(a) * 60, 35, sin(a) * 60)
-		cam.look_at(Vector3.ZERO), 0.0, TAU, 30.0)
+	var nodCam := Camera3D.new()
+	add_child(nodCam)
+	nodCam.position = Vector3(45, 35, 45)
+	nodCam.look_at(Vector3.ZERO)
+	var objTween := create_tween().set_loops()
+	objTween.tween_method(func(fltAngle: float) -> void:
+		nodCam.position = Vector3(cos(fltAngle) * 60, 35, sin(fltAngle) * 60)
+		nodCam.look_at(Vector3.ZERO), 0.0, TAU, 30.0)
 	DemoOverlay.set_help("Loaded %d blocks on a background thread. F1 to return." % $Blocks.get_child_count())

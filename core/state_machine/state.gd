@@ -10,10 +10,10 @@ extends Node
 signal finished(next_state: StringName, data: Dictionary)
 
 ## The node being controlled (the StateMachine's parent). Set by the machine.
-var actor: Node
+var nodActor: Node
 
 
-func enter(_previous: StringName, _data: Dictionary) -> void:
+func enter(_strPrevious: StringName, _dicData: Dictionary) -> void:
 	pass
 
 
@@ -21,13 +21,13 @@ func exit() -> void:
 	pass
 
 
-func handle_input(_event: InputEvent) -> void:
+func handle_input(_resEvent: InputEvent) -> void:
 	pass
 
 
-func update(_delta: float) -> void:
+func update(_fltDelta: float) -> void:
 	pass
 
 
-func physics_update(_delta: float) -> void:
+func physics_update(_fltDelta: float) -> void:
 	pass

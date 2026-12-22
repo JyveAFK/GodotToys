@@ -5,50 +5,50 @@ extends Node3D
 ## and physics don't touch it, and it doesn't appear in the main world.
 ## You can also run this scene on its own (F6) - it doesn't know it's on a TV.
 
-var _orbit := 0.0
-@onready var _cam: Camera3D = $Camera3D
-@onready var _spinners: Node3D = $Spinners
+var _fltOrbit := 0.0
+@onready var _nodCam: Camera3D = $Camera3D
+@onready var _nodSpinners: Node3D = $Spinners
 
 
 func _ready() -> void:
 	$Sun.rotation_degrees = Vector3(-35, 40, 0)
 	# A sunset sky, deliberately different from the main scene's.
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.25, 0.15, 0.4)
-	sky_mat.sky_horizon_color = Color(1.0, 0.5, 0.3)
-	sky_mat.ground_horizon_color = Color(0.5, 0.25, 0.2)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	$WorldEnvironment.environment = env
+	var resSkyMat := ProceduralSkyMaterial.new()
+	resSkyMat.sky_top_color = Color(0.25, 0.15, 0.4)
+	resSkyMat.sky_horizon_color = Color(1.0, 0.5, 0.3)
+	resSkyMat.ground_horizon_color = Color(0.5, 0.25, 0.2)
+	var resSky := Sky.new()
+	resSky.sky_material = resSkyMat
+	var resEnv := Environment.new()
+	resEnv.background_mode = Environment.BG_SKY
+	resEnv.sky = resSky
+	resEnv.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	resEnv.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	$WorldEnvironment.environment = resEnv
 
-	var island := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 4.0
-	cyl.bottom_radius = 2.5
-	cyl.height = 1.5
-	island.mesh = cyl
-	island.position.y = -0.75
-	island.material_override = LevelBuilder.material(Color(0.35, 0.6, 0.3))
-	add_child(island)
-	for i in 5:
-		var mi := MeshInstance3D.new()
-		var shapes: Array[Mesh] = [BoxMesh.new(), SphereMesh.new(), TorusMesh.new(), PrismMesh.new(), CylinderMesh.new()]
-		mi.mesh = shapes[i]
-		mi.material_override = LevelBuilder.material(Color.from_hsv(i / 5.0, 0.6, 0.95), 0.3)
-		var a := TAU * i / 5.0
-		mi.position = Vector3(cos(a) * 2.2, 0.8, sin(a) * 2.2)
-		_spinners.add_child(mi)
+	var nodIsland := MeshInstance3D.new()
+	var resCyl := CylinderMesh.new()
+	resCyl.top_radius = 4.0
+	resCyl.bottom_radius = 2.5
+	resCyl.height = 1.5
+	nodIsland.mesh = resCyl
+	nodIsland.position.y = -0.75
+	nodIsland.material_override = LevelBuilder.material(Color(0.35, 0.6, 0.3))
+	add_child(nodIsland)
+	for intIndex in 5:
+		var nodMeshInstance3D := MeshInstance3D.new()
+		var resShapeArray: Array[Mesh] = [BoxMesh.new(), SphereMesh.new(), TorusMesh.new(), PrismMesh.new(), CylinderMesh.new()]
+		nodMeshInstance3D.mesh = resShapeArray[intIndex]
+		nodMeshInstance3D.material_override = LevelBuilder.material(Color.from_hsv(intIndex / 5.0, 0.6, 0.95), 0.3)
+		var fltAngle := TAU * intIndex / 5.0
+		nodMeshInstance3D.position = Vector3(cos(fltAngle) * 2.2, 0.8, sin(fltAngle) * 2.2)
+		_nodSpinners.add_child(nodMeshInstance3D)
 
 
-func _process(delta: float) -> void:
-	_spinners.rotate_y(delta * 0.6)
-	for c in _spinners.get_children():
-		(c as Node3D).rotate_x(delta * 1.5)
-	_orbit += delta * 0.25
-	_cam.position = Vector3(cos(_orbit) * 7.0, 3.0, sin(_orbit) * 7.0)
-	_cam.look_at(Vector3(0, 0.5, 0))
+func _process(fltDelta: float) -> void:
+	_nodSpinners.rotate_y(fltDelta * 0.6)
+	for nodNode in _nodSpinners.get_children():
+		(nodNode as Node3D).rotate_x(fltDelta * 1.5)
+	_fltOrbit += fltDelta * 0.25
+	_nodCam.position = Vector3(cos(_fltOrbit) * 7.0, 3.0, sin(_fltOrbit) * 7.0)
+	_nodCam.look_at(Vector3(0, 0.5, 0))

@@ -7,7 +7,7 @@ extends Area2D
 
 signal hurt(hitbox: Hitbox2D)
 
-@export var health: HealthComponent
+@export var nodHealth: HealthComponent
 
 
 func _ready() -> void:
@@ -16,11 +16,11 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 
-func _on_area_entered(area: Area2D) -> void:
-	if area is not Hitbox2D:
+func _on_area_entered(nodArea: Area2D) -> void:
+	if nodArea is not Hitbox2D:
 		return
-	var hitbox := area as Hitbox2D
-	if health:
-		health.damage(hitbox.damage, hitbox.owner if hitbox.owner else hitbox)
-	hitbox.register_hit(self)
-	hurt.emit(hitbox)
+	var nodHitbox := nodArea as Hitbox2D
+	if nodHealth:
+		nodHealth.damage(nodHitbox.fltDamage, nodHitbox.owner if nodHitbox.owner else nodHitbox)
+	nodHitbox.register_hit(self)
+	hurt.emit(nodHitbox)

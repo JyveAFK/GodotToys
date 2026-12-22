@@ -8,104 +8,104 @@ extends CharacterBody2D
 
 signal killed(enemy: EnemyTopDown)
 
-@export var speed := 120.0
-@export var enemy_type: StringName = &"slime"
+@export var fltSpeed := 120.0
+@export var strEnemyType: StringName = &"slime"
 
-var target: Node2D
-var health := HealthComponent.new()
-var _visual: Polygon2D
-var _flash_mat: ShaderMaterial
+var nodTarget: Node2D
+var nodHealth := HealthComponent.new()
+var _nodVisual: Polygon2D
+var _resFlashMat: ShaderMaterial
 
 
 func _ready() -> void:
 	collision_layer = Layers.ENEMY
 	collision_mask = Layers.WORLD | Layers.ENEMY  # bump into each other instead of stacking
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	var shape := CircleShape2D.new()
-	shape.radius = 15
-	var cs := CollisionShape2D.new()
-	cs.shape = shape
-	add_child(cs)
+	var resShape := CircleShape2D.new()
+	resShape.radius = 15
+	var nodCs := CollisionShape2D.new()
+	nodCs.shape = resShape
+	add_child(nodCs)
 
-	_visual = LevelBuilder.make_circle_polygon(15, Color(0.45, 0.85, 0.35), 8)
-	_flash_mat = ShaderMaterial.new()
-	_flash_mat.shader = preload("res://demos/shaders/hit_flash.gdshader")
-	_visual.material = _flash_mat
-	add_child(_visual)
+	_nodVisual = LevelBuilder.make_circle_polygon(15, Color(0.45, 0.85, 0.35), 8)
+	_resFlashMat = ShaderMaterial.new()
+	_resFlashMat.shader = preload("res://demos/shaders/hit_flash.gdshader")
+	_nodVisual.material = _resFlashMat
+	add_child(_nodVisual)
 
-	health.max_health = 60.0
-	add_child(health)
-	health.damaged.connect(_on_damaged)
-	health.died.connect(_on_died)
+	nodHealth.fltMaxHealth = 60.0
+	add_child(nodHealth)
+	nodHealth.damaged.connect(_on_damaged)
+	nodHealth.died.connect(_on_died)
 
-	var hurtbox := Hurtbox2D.new()
-	hurtbox.collision_layer = 0
-	hurtbox.collision_mask = Layers.PROJECTILE
-	hurtbox.health = health
-	var hs := CollisionShape2D.new()
-	hs.shape = shape
-	hurtbox.add_child(hs)
-	add_child(hurtbox)
+	var nodHurtbox := Hurtbox2D.new()
+	nodHurtbox.collision_layer = 0
+	nodHurtbox.collision_mask = Layers.PROJECTILE
+	nodHurtbox.nodHealth = nodHealth
+	var nodHs := CollisionShape2D.new()
+	nodHs.shape = resShape
+	nodHurtbox.add_child(nodHs)
+	add_child(nodHurtbox)
 
-	var hitbox := Hitbox2D.new()
-	hitbox.collision_layer = Layers.ENEMY
-	hitbox.collision_mask = 0
-	hitbox.damage = 15.0
-	var hb := CollisionShape2D.new()
-	var hb_shape := CircleShape2D.new()
-	hb_shape.radius = 17
-	hb.shape = hb_shape
-	hitbox.add_child(hb)
-	add_child(hitbox)
+	var nodHitbox := Hitbox2D.new()
+	nodHitbox.collision_layer = Layers.ENEMY
+	nodHitbox.collision_mask = 0
+	nodHitbox.fltDamage = 15.0
+	var nodCollisionShape2D := CollisionShape2D.new()
+	var resHbShape := CircleShape2D.new()
+	resHbShape.radius = 17
+	nodCollisionShape2D.shape = resHbShape
+	nodHitbox.add_child(nodCollisionShape2D)
+	add_child(nodHitbox)
 
 
-func _physics_process(delta: float) -> void:
-	if not is_instance_valid(target):
+func _physics_process(fltDelta: float) -> void:
+	if not is_instance_valid(nodTarget):
 		return
-	var dir := global_position.direction_to(target.global_position)
-	velocity = velocity.lerp(dir * speed, 1.0 - exp(-4.0 * delta))
+	var vc2Dir := global_position.direction_to(nodTarget.global_position)
+	velocity = velocity.lerp(vc2Dir * fltSpeed, 1.0 - exp(-4.0 * fltDelta))
 	move_and_slide()
 
 
-func _on_damaged(amount: float, _source: Node) -> void:
-	_flash_mat.set_shader_parameter(&"flash_amount", 1.0)
+func _on_damaged(fltAmount: float, _nodSource: Node) -> void:
+	_resFlashMat.set_shader_parameter(&"flash_amount", 1.0)
 	create_tween().tween_method(
-		func(v: float) -> void: _flash_mat.set_shader_parameter(&"flash_amount", v), 1.0, 0.0, 0.15)
-	velocity -= global_position.direction_to(target.global_position) * 220.0  # knockback
-	_spawn_damage_number(amount)
+		func(fltValue: float) -> void: _resFlashMat.set_shader_parameter(&"flash_amount", fltValue), 1.0, 0.0, 0.15)
+	velocity -= global_position.direction_to(nodTarget.global_position) * 220.0  # knockback
+	_spawn_damage_number(fltAmount)
 
 
-func _spawn_damage_number(amount: float) -> void:
-	var label := Label.new()
-	label.text = str(int(amount))
-	label.z_index = 10
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 4)
-	get_parent().add_child(label)
-	label.global_position = global_position + Vector2(randf_range(-10, 10), -30)
-	var t := label.create_tween().set_parallel()
-	t.tween_property(label, "position:y", label.position.y - 40, 0.6).set_ease(Tween.EASE_OUT)
-	t.tween_property(label, "modulate:a", 0.0, 0.6).set_delay(0.2)
-	t.chain().tween_callback(label.queue_free)
+func _spawn_damage_number(fltAmount: float) -> void:
+	var nodLabel := Label.new()
+	nodLabel.text = str(int(fltAmount))
+	nodLabel.z_index = 10
+	nodLabel.add_theme_color_override("font_outline_color", Color.BLACK)
+	nodLabel.add_theme_constant_override("outline_size", 4)
+	get_parent().add_child(nodLabel)
+	nodLabel.global_position = global_position + Vector2(randf_range(-10, 10), -30)
+	var objTween := nodLabel.create_tween().set_parallel()
+	objTween.tween_property(nodLabel, "position:y", nodLabel.position.y - 40, 0.6).set_ease(Tween.EASE_OUT)
+	objTween.tween_property(nodLabel, "modulate:a", 0.0, 0.6).set_delay(0.2)
+	objTween.chain().tween_callback(nodLabel.queue_free)
 
 
 func _on_died() -> void:
-	var p := CPUParticles2D.new()
-	p.one_shot = true
-	p.amount = 24
-	p.lifetime = 0.5
-	p.explosiveness = 1.0
-	p.spread = 180.0
-	p.initial_velocity_min = 80.0
-	p.initial_velocity_max = 220.0
-	p.gravity = Vector2.ZERO
-	p.scale_amount_min = 3.0
-	p.scale_amount_max = 6.0
-	p.color = Color(0.45, 0.85, 0.35)
-	get_parent().add_child(p)
-	p.global_position = global_position
-	p.emitting = true
-	p.finished.connect(p.queue_free)
-	EventBus.enemy_killed.emit(enemy_type)
+	var nodCPUParticles2D := CPUParticles2D.new()
+	nodCPUParticles2D.one_shot = true
+	nodCPUParticles2D.amount = 24
+	nodCPUParticles2D.lifetime = 0.5
+	nodCPUParticles2D.explosiveness = 1.0
+	nodCPUParticles2D.spread = 180.0
+	nodCPUParticles2D.initial_velocity_min = 80.0
+	nodCPUParticles2D.initial_velocity_max = 220.0
+	nodCPUParticles2D.gravity = Vector2.ZERO
+	nodCPUParticles2D.scale_amount_min = 3.0
+	nodCPUParticles2D.scale_amount_max = 6.0
+	nodCPUParticles2D.color = Color(0.45, 0.85, 0.35)
+	get_parent().add_child(nodCPUParticles2D)
+	nodCPUParticles2D.global_position = global_position
+	nodCPUParticles2D.emitting = true
+	nodCPUParticles2D.finished.connect(nodCPUParticles2D.queue_free)
+	EventBus.enemy_killed.emit(strEnemyType)
 	killed.emit(self)
 	queue_free()

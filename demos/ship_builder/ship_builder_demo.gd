@@ -27,42 +27,42 @@ const STARTING_PARTS: Array[StringName] = [
 	&"engine", &"engine", &"radar", &"shield_gen",
 ]
 
-var ship: Node3D
-var mounts: Array[MountPoint] = []     ## ship mounts + storage slots
-var parts: Array[ShipPart] = []
+var nodShip: Node3D
+var nodMountArray: Array[MountPoint] = []     ## ship mounts + storage slots
+var nodPartArray: Array[ShipPart] = []
 
-var _dragging: ShipPart = null
-var _drag_origin: MountPoint = null
-var _snap_target: MountPoint = null
-var _hovered: ShipPart = null
+var _nodDragging: ShipPart = null
+var _nodDragOrigin: MountPoint = null
+var _nodSnapTarget: MountPoint = null
+var _nodHovered: ShipPart = null
 
-var _pivot := Node3D.new()
-var _cam := Camera3D.new()
-var _status := Label.new()
-var _loadout_label := Label.new()
-var _json_view := TextEdit.new()
+var _nodPivot := Node3D.new()
+var _nodCam := Camera3D.new()
+var _nodStatus := Label.new()
+var _nodLoadoutLabel := Label.new()
+var _nodJsonView := TextEdit.new()
 
 
 func _ready() -> void:
 	LevelBuilder.add_environment(self)
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.18, 0.32, 0.45)
-	water.roughness = 0.2
-	LevelBuilder.add_floor(self, Vector2(400, 400), water)
+	var resWater := StandardMaterial3D.new()
+	resWater.albedo_color = Color(0.18, 0.32, 0.45)
+	resWater.roughness = 0.2
+	LevelBuilder.add_floor(self, Vector2(400, 400), resWater)
 
-	ship = SHIP_SCENE.instantiate()
-	add_child(ship)
-	for m in ship.get_node("Mounts").get_children():
-		if m is MountPoint:
-			mounts.append(m)
+	nodShip = SHIP_SCENE.instantiate()
+	add_child(nodShip)
+	for nodNode in nodShip.get_node("Mounts").get_children():
+		if nodNode is MountPoint:
+			nodMountArray.append(nodNode)
 	_build_storage_rack(Vector3(9, 0, 0))
 	_spawn_starting_parts()
 
-	_pivot.position = Vector3(4, 1.5, 0)
-	_pivot.rotation_degrees = Vector3(-40, 50, 0)
-	add_child(_pivot)
-	_cam.position.z = 19.0
-	_pivot.add_child(_cam)
+	_nodPivot.position = Vector3(4, 1.5, 0)
+	_nodPivot.rotation_degrees = Vector3(-40, 50, 0)
+	add_child(_nodPivot)
+	_nodCam.position.z = 19.0
+	_nodPivot.add_child(_nodCam)
 	_build_ui()
 	loadout_changed.connect(_refresh_loadout_text)
 	_refresh_loadout_text()
@@ -71,376 +71,376 @@ func _ready() -> void:
 
 # --- setup ----------------------------------------------------------------
 
-func _build_storage_rack(origin: Vector3) -> void:
-	LevelBuilder.add_box(self, origin + Vector3(0, 0.25, 0), Vector3(5, 0.5, 13), Color(0.5, 0.45, 0.35))
-	var rack := Node3D.new()
-	rack.name = "StorageRack"
-	add_child(rack)
-	var i := 0
-	for row in 6:
-		for col in 2:
-			var m := MountPoint.new()
-			m.mount_id = StringName("storage_%d" % i)
-			m.is_storage = true
-			m.max_size = 2
-			m.categories = PackedStringArray(["any"])
-			m.position = origin + Vector3(-1.2 + col * 2.4, 0.5, -5.5 + row * 2.2)
-			rack.add_child(m)
-			mounts.append(m)
-			i += 1
+func _build_storage_rack(vc3Origin: Vector3) -> void:
+	LevelBuilder.add_box(self, vc3Origin + Vector3(0, 0.25, 0), Vector3(5, 0.5, 13), Color(0.5, 0.45, 0.35))
+	var nodRack := Node3D.new()
+	nodRack.name = "StorageRack"
+	add_child(nodRack)
+	var intIndex := 0
+	for intRow in 6:
+		for intCol in 2:
+			var nodMountPoint := MountPoint.new()
+			nodMountPoint.strMountId = StringName("storage_%d" % intIndex)
+			nodMountPoint.bolIsStorage = true
+			nodMountPoint.intMaxSize = 2
+			nodMountPoint.strCategoryArray = PackedStringArray(["any"])
+			nodMountPoint.position = vc3Origin + Vector3(-1.2 + intCol * 2.4, 0.5, -5.5 + intRow * 2.2)
+			nodRack.add_child(nodMountPoint)
+			nodMountArray.append(nodMountPoint)
+			intIndex += 1
 
 
 func _spawn_starting_parts() -> void:
-	var counts := {}
-	var storage := _storage_slots()
-	for i in STARTING_PARTS.size():
-		var t := STARTING_PARTS[i]
-		counts[t] = counts.get(t, 0) + 1
-		var p := ShipPart.new()
-		p.part_type = t
-		p.part_id = StringName("%s_%d" % [t, counts[t]])
-		p.name = String(p.part_id)
-		parts.append(p)
-		storage[i].add_child(p)  # parent = mount
-		storage[i].part = p
-		p.mount = storage[i]
+	var dicCounts := {}
+	var nodStorageArray := _storage_slots()
+	for intIndex in STARTING_PARTS.size():
+		var strPartType := STARTING_PARTS[intIndex]
+		dicCounts[strPartType] = dicCounts.get(strPartType, 0) + 1
+		var nodShipPart := ShipPart.new()
+		nodShipPart.strPartType = strPartType
+		nodShipPart.strPartId = StringName("%s_%d" % [strPartType, dicCounts[strPartType]])
+		nodShipPart.name = String(nodShipPart.strPartId)
+		nodPartArray.append(nodShipPart)
+		nodStorageArray[intIndex].add_child(nodShipPart)  # parent = mount
+		nodStorageArray[intIndex].nodPart = nodShipPart
+		nodShipPart.nodMount = nodStorageArray[intIndex]
 
 
 func _storage_slots() -> Array[MountPoint]:
-	var out: Array[MountPoint] = []
-	for m in mounts:
-		if m.is_storage:
-			out.append(m)
-	return out
+	var nodOutArray: Array[MountPoint] = []
+	for nodMountPoint in nodMountArray:
+		if nodMountPoint.bolIsStorage:
+			nodOutArray.append(nodMountPoint)
+	return nodOutArray
 
 
 func _ship_mounts() -> Array[MountPoint]:
-	var out: Array[MountPoint] = []
-	for m in mounts:
-		if not m.is_storage:
-			out.append(m)
-	return out
+	var nodOutArray: Array[MountPoint] = []
+	for nodMountPoint in nodMountArray:
+		if not nodMountPoint.bolIsStorage:
+			nodOutArray.append(nodMountPoint)
+	return nodOutArray
 
 
 # --- input ------------------------------------------------------------------
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
-				_try_pick(mb.position)
-			elif _dragging:
+func _unhandled_input(resEvent: InputEvent) -> void:
+	if resEvent is InputEventMouseButton:
+		var resInputEventMouseButton := resEvent as InputEventMouseButton
+		if resInputEventMouseButton.button_index == MOUSE_BUTTON_LEFT:
+			if resInputEventMouseButton.pressed:
+				_try_pick(resInputEventMouseButton.position)
+			elif _nodDragging:
 				_drop()
-		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			var dir := 1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
-			if _dragging:
-				_dragging.yaw_deg = fmod(_dragging.yaw_deg + 45.0 * dir + 360.0, 360.0)
-				_update_drag(mb.position)
+		elif resInputEventMouseButton.pressed and resInputEventMouseButton.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var fltDir := 1.0 if resInputEventMouseButton.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
+			if _nodDragging:
+				_nodDragging.fltYawDeg = fmod(_nodDragging.fltYawDeg + 45.0 * fltDir + 360.0, 360.0)
+				_update_drag(resInputEventMouseButton.position)
 			else:
-				_cam.position.z = clampf(_cam.position.z - dir * 1.5, 6.0, 50.0)
-	elif event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
+				_nodCam.position.z = clampf(_nodCam.position.z - fltDir * 1.5, 6.0, 50.0)
+	elif resEvent is InputEventMouseMotion:
+		var resInputEventMouseMotion := resEvent as InputEventMouseMotion
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-			_pivot.rotation.y -= mm.relative.x * 0.005
-			_pivot.rotation.x = clampf(_pivot.rotation.x - mm.relative.y * 0.005, -1.4, -0.05)
-		elif _dragging:
-			_update_drag(mm.position)
+			_nodPivot.rotation.y -= resInputEventMouseMotion.relative.x * 0.005
+			_nodPivot.rotation.x = clampf(_nodPivot.rotation.x - resInputEventMouseMotion.relative.y * 0.005, -1.4, -0.05)
+		elif _nodDragging:
+			_update_drag(resInputEventMouseMotion.position)
 		else:
-			_update_hover(mm.position)
+			_update_hover(resInputEventMouseMotion.position)
 
 
-func _ray(screen_pos: Vector2, mask: int) -> Dictionary:
-	var from := _cam.project_ray_origin(screen_pos)
-	var to := from + _cam.project_ray_normal(screen_pos) * 200.0
-	var q := PhysicsRayQueryParameters3D.create(from, to, mask)
-	q.collide_with_areas = false
-	return get_world_3d().direct_space_state.intersect_ray(q)
+func _ray(vc2ScreenPos: Vector2, intMask: int) -> Dictionary:
+	var vc3From := _nodCam.project_ray_origin(vc2ScreenPos)
+	var vc3To := vc3From + _nodCam.project_ray_normal(vc2ScreenPos) * 200.0
+	var objPhysicsRayQueryParameters3D := PhysicsRayQueryParameters3D.create(vc3From, vc3To, intMask)
+	objPhysicsRayQueryParameters3D.collide_with_areas = false
+	return get_world_3d().direct_space_state.intersect_ray(objPhysicsRayQueryParameters3D)
 
 
-func _part_at(screen_pos: Vector2) -> ShipPart:
-	var hit := _ray(screen_pos, Layers.INTERACTABLE)
-	if hit.is_empty():
+func _part_at(vc2ScreenPos: Vector2) -> ShipPart:
+	var dicHit := _ray(vc2ScreenPos, Layers.INTERACTABLE)
+	if dicHit.is_empty():
 		return null
-	var n := hit.collider as Node
-	while n and n is not ShipPart:
-		n = n.get_parent()
-	return n as ShipPart
+	var nodNode := dicHit.collider as Node
+	while nodNode and nodNode is not ShipPart:
+		nodNode = nodNode.get_parent()
+	return nodNode as ShipPart
 
 
-func _update_hover(screen_pos: Vector2) -> void:
-	var p := _part_at(screen_pos)
-	if p == _hovered:
+func _update_hover(vc2ScreenPos: Vector2) -> void:
+	var nodShipPart := _part_at(vc2ScreenPos)
+	if nodShipPart == _nodHovered:
 		return
-	if _hovered:
-		_hovered.set_highlight(false)
-	_hovered = p
-	if p:
-		p.set_highlight(true)
-		_status.text = "%s - %s, %s. Fits: %s" % [p.display_name(), p.get_category(), PartCatalog.size_name(p.get_size()), ", ".join(_fitting_mount_names(p))]
+	if _nodHovered:
+		_nodHovered.set_highlight(false)
+	_nodHovered = nodShipPart
+	if nodShipPart:
+		nodShipPart.set_highlight(true)
+		_nodStatus.text = "%s - %s, %s. Fits: %s" % [nodShipPart.display_name(), nodShipPart.get_category(), PartCatalog.size_name(nodShipPart.get_size()), ", ".join(_fitting_mount_names(nodShipPart))]
 
 
-func _fitting_mount_names(p: ShipPart) -> PackedStringArray:
-	var out := PackedStringArray()
-	for m in _ship_mounts():
-		if m.can_accept(p):
-			out.append(String(m.mount_id))
-	return out
+func _fitting_mount_names(nodShipPart: ShipPart) -> PackedStringArray:
+	var strOutArray := PackedStringArray()
+	for nodMountPoint in _ship_mounts():
+		if nodMountPoint.can_accept(nodShipPart):
+			strOutArray.append(String(nodMountPoint.strMountId))
+	return strOutArray
 
 
 # --- drag & drop ------------------------------------------------------------------
 
-func _try_pick(screen_pos: Vector2) -> void:
-	var p := _part_at(screen_pos)
-	if p == null:
+func _try_pick(vc2ScreenPos: Vector2) -> void:
+	var nodShipPart := _part_at(vc2ScreenPos)
+	if nodShipPart == null:
 		return
-	_dragging = p
-	_drag_origin = p.mount
-	p.set_pickable(false)
-	p.set_highlight(true)
+	_nodDragging = nodShipPart
+	_nodDragOrigin = nodShipPart.nodMount
+	nodShipPart.set_pickable(false)
+	nodShipPart.set_highlight(true)
 	# Detach from the mount but keep the world transform, so it doesn't jump.
-	p.reparent(self)
-	for m in mounts:
-		if m == _drag_origin:
-			m.set_state(MountPoint.State.VALID)
+	nodShipPart.reparent(self)
+	for nodMountPoint in nodMountArray:
+		if nodMountPoint == _nodDragOrigin:
+			nodMountPoint.set_state(MountPoint.State.VALID)
 		else:
-			m.set_state(MountPoint.State.VALID if _is_valid_target(p, m) else MountPoint.State.INVALID)
-	_update_drag(screen_pos)
+			nodMountPoint.set_state(MountPoint.State.VALID if _is_valid_target(nodShipPart, nodMountPoint) else MountPoint.State.INVALID)
+	_update_drag(vc2ScreenPos)
 
 
 ## A mount is a valid target if it accepts the part, and - if it's occupied -
 ## the occupant could go back to where the dragged part came from (a swap).
-func _is_valid_target(p: ShipPart, m: MountPoint) -> bool:
-	if not m.can_accept(p):
+func _is_valid_target(nodShipPart: ShipPart, nodMountPoint: MountPoint) -> bool:
+	if not nodMountPoint.can_accept(nodShipPart):
 		return false
-	if m.is_free() or m == _drag_origin:
+	if nodMountPoint.is_free() or nodMountPoint == _nodDragOrigin:
 		return true
-	return _drag_origin != null and _drag_origin.can_accept(m.part)
+	return _nodDragOrigin != null and _nodDragOrigin.can_accept(nodMountPoint.nodPart)
 
 
-func _update_drag(screen_pos: Vector2) -> void:
-	var hit := _ray(screen_pos, Layers.WORLD)
-	var point: Vector3
-	if hit.is_empty():
+func _update_drag(vc2ScreenPos: Vector2) -> void:
+	var dicHit := _ray(vc2ScreenPos, Layers.WORLD)
+	var vc3Point: Vector3
+	if dicHit.is_empty():
 		# Nothing under the mouse (sky): use a horizontal plane at deck height.
-		var p: Variant = Plane(Vector3.UP, 2.0).intersects_ray(_cam.project_ray_origin(screen_pos), _cam.project_ray_normal(screen_pos))
-		if p == null:
+		var objObject: Variant = Plane(Vector3.UP, 2.0).intersects_ray(_nodCam.project_ray_origin(vc2ScreenPos), _nodCam.project_ray_normal(vc2ScreenPos))
+		if objObject == null:
 			return
-		point = p
+		vc3Point = objObject
 	else:
-		point = hit.position
+		vc3Point = dicHit.position
 	# Nearest valid mount within the snap radius.
-	var best: MountPoint = null
-	var best_d := SNAP_RADIUS
-	for m in mounts:
-		var d := m.global_position.distance_to(point)
-		if d < best_d and _is_valid_target(_dragging, m):
-			best = m
-			best_d = d
-	if _snap_target and _snap_target != best:
-		_snap_target.set_state(MountPoint.State.VALID)
-	_snap_target = best
-	if best:
-		best.set_state(MountPoint.State.HOVER)
-		_dragging.global_transform = _mounted_transform(best, _dragging)
-		_status.text = "Drop %s on %s%s" % [_dragging.display_name(), best.mount_id,
-			(" (swap with %s)" % best.part.display_name()) if best.part and best != _drag_origin else ""]
+	var nodBest: MountPoint = null
+	var fltBestD := SNAP_RADIUS
+	for nodMountPoint in nodMountArray:
+		var fltDistance := nodMountPoint.global_position.distance_to(vc3Point)
+		if fltDistance < fltBestD and _is_valid_target(_nodDragging, nodMountPoint):
+			nodBest = nodMountPoint
+			fltBestD = fltDistance
+	if _nodSnapTarget and _nodSnapTarget != nodBest:
+		_nodSnapTarget.set_state(MountPoint.State.VALID)
+	_nodSnapTarget = nodBest
+	if nodBest:
+		nodBest.set_state(MountPoint.State.HOVER)
+		_nodDragging.global_transform = _mounted_transform(nodBest, _nodDragging)
+		_nodStatus.text = "Drop %s on %s%s" % [_nodDragging.display_name(), nodBest.strMountId,
+			(" (swap with %s)" % nodBest.nodPart.display_name()) if nodBest.nodPart and nodBest != _nodDragOrigin else ""]
 	else:
-		_dragging.global_position = _dragging.global_position.lerp(point + Vector3.UP * 1.2, 0.5)
-		_dragging.global_basis = Basis(Vector3.UP, deg_to_rad(_dragging.yaw_deg))
-		_status.text = "Carrying %s - move onto a green ring" % _dragging.display_name()
+		_nodDragging.global_position = _nodDragging.global_position.lerp(vc3Point + Vector3.UP * 1.2, 0.5)
+		_nodDragging.global_basis = Basis(Vector3.UP, deg_to_rad(_nodDragging.fltYawDeg))
+		_nodStatus.text = "Carrying %s - move onto a green ring" % _nodDragging.display_name()
 
 
-func _mounted_transform(m: MountPoint, p: ShipPart) -> Transform3D:
-	return m.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw_deg)), Vector3.ZERO)
+func _mounted_transform(nodMountPoint: MountPoint, nodShipPart: ShipPart) -> Transform3D:
+	return nodMountPoint.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(nodShipPart.fltYawDeg)), Vector3.ZERO)
 
 
 func _drop() -> void:
-	var p := _dragging
-	var target := _snap_target
-	_dragging = null
-	_snap_target = null
-	p.set_pickable(true)
-	p.set_highlight(false)
-	if target == null or target == _drag_origin:
-		attach(p, _drag_origin)
-		_status.text = "Returned %s" % p.display_name()
+	var nodShipPart := _nodDragging
+	var nodTarget := _nodSnapTarget
+	_nodDragging = null
+	_nodSnapTarget = null
+	nodShipPart.set_pickable(true)
+	nodShipPart.set_highlight(false)
+	if nodTarget == null or nodTarget == _nodDragOrigin:
+		attach(nodShipPart, _nodDragOrigin)
+		_nodStatus.text = "Returned %s" % nodShipPart.display_name()
 	else:
-		var displaced := target.part
-		if displaced:
-			attach(displaced, _drag_origin)  # swap
-		attach(p, target)
-		_status.text = "Mounted %s on %s" % [p.display_name(), target.mount_id]
+		var nodDisplaced := nodTarget.nodPart
+		if nodDisplaced:
+			attach(nodDisplaced, _nodDragOrigin)  # swap
+		attach(nodShipPart, nodTarget)
+		_nodStatus.text = "Mounted %s on %s" % [nodShipPart.display_name(), nodTarget.strMountId]
 		AudioManager.play_sfx(AudioManager.beep(660.0, 0.08))
-	for m in mounts:
-		m.set_state(MountPoint.State.IDLE)
-	_drag_origin = null
+	for nodMountPoint in nodMountArray:
+		nodMountPoint.set_state(MountPoint.State.IDLE)
+	_nodDragOrigin = null
 	loadout_changed.emit()
 
 
 ## Puts a part on a mount (no rule checks - callers decide). Animated.
-func attach(p: ShipPart, m: MountPoint, animate := true) -> void:
-	if p.mount and p.mount.part == p:
-		p.mount.part = null
-	m.part = p
-	p.mount = m
-	if p.get_parent() != m:
-		if p.get_parent():
-			p.reparent(m)  # keeps the current world position...
+func attach(nodShipPart: ShipPart, nodMountPoint: MountPoint, bolAnimate := true) -> void:
+	if nodShipPart.nodMount and nodShipPart.nodMount.nodPart == nodShipPart:
+		nodShipPart.nodMount.nodPart = null
+	nodMountPoint.nodPart = nodShipPart
+	nodShipPart.nodMount = nodMountPoint
+	if nodShipPart.get_parent() != nodMountPoint:
+		if nodShipPart.get_parent():
+			nodShipPart.reparent(nodMountPoint)  # keeps the current world position...
 		else:
-			m.add_child(p)
-	var target := Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw_deg)), Vector3.ZERO)
-	if animate and is_inside_tree():
+			nodMountPoint.add_child(nodShipPart)
+	var trnTarget := Transform3D(Basis(Vector3.UP, deg_to_rad(nodShipPart.fltYawDeg)), Vector3.ZERO)
+	if bolAnimate and is_inside_tree():
 		# ...then animate the LOCAL transform into the slot.
-		var t := p.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_property(p, "transform", target, 0.25)
+		var objTween := nodShipPart.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		objTween.tween_property(nodShipPart, "transform", trnTarget, 0.25)
 	else:
-		p.transform = target
+		nodShipPart.transform = trnTarget
 
 
 # --- save / load -----------------------------------------------------------------
 
 ## The loadout as data: every ship mount -> the part on it (or null).
 func get_loadout() -> Dictionary:
-	var assigned := {}
-	for m in _ship_mounts():
-		if m.part:
-			assigned[String(m.mount_id)] = {
-				"part_id": String(m.part.part_id),
-				"part_type": String(m.part.part_type),
-				"yaw": m.part.yaw_deg,
+	var dicAssigned := {}
+	for nodMountPoint in _ship_mounts():
+		if nodMountPoint.nodPart:
+			dicAssigned[String(nodMountPoint.strMountId)] = {
+				"part_id": String(nodMountPoint.nodPart.strPartId),
+				"part_type": String(nodMountPoint.nodPart.strPartType),
+				"yaw": nodMountPoint.nodPart.fltYawDeg,
 			}
 		else:
-			assigned[String(m.mount_id)] = null
+			dicAssigned[String(nodMountPoint.strMountId)] = null
 	return {
 		"version": SAVE_VERSION,
 		"ship": "frigate",
 		"saved_at": Time.get_datetime_string_from_system(false, true),
-		"mounts": assigned,
+		"mounts": dicAssigned,
 	}
 
 
-func save_loadout(path := SAVE_PATH) -> Error:
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
+func save_loadout(strPath := SAVE_PATH) -> Error:
+	var objFile := FileAccess.open(strPath, FileAccess.WRITE)
+	if objFile == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(get_loadout(), "\t"))
-	file.close()
+	objFile.store_string(JSON.stringify(get_loadout(), "\t"))
+	objFile.close()
 	return OK
 
 
 ## Applies a saved loadout. Everything goes back to storage first, then each
 ## saved assignment is re-checked against the mount rules (the file could have
 ## been edited by hand). Returns a list of problems (empty = all good).
-func load_loadout(path := SAVE_PATH) -> PackedStringArray:
-	var problems := PackedStringArray()
-	if not FileAccess.file_exists(path):
-		problems.append("No saved loadout at %s" % path)
-		return problems
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not data is Dictionary or not data.has("mounts"):
-		problems.append("Not a loadout file")
-		return problems
+func load_loadout(strPath := SAVE_PATH) -> PackedStringArray:
+	var strProblemArray := PackedStringArray()
+	if not FileAccess.file_exists(strPath):
+		strProblemArray.append("No saved loadout at %s" % strPath)
+		return strProblemArray
+	var objData: Variant = JSON.parse_string(FileAccess.get_file_as_string(strPath))
+	if not objData is Dictionary or not objData.has("mounts"):
+		strProblemArray.append("Not a loadout file")
+		return strProblemArray
 	clear_ship(false)
-	var by_id := {}
-	for p in parts:
-		by_id[String(p.part_id)] = p
-	var by_mount := {}
-	for m in _ship_mounts():
-		by_mount[String(m.mount_id)] = m
-	var saved: Dictionary = data["mounts"]
-	for mount_id: String in saved:
-		var entry: Variant = saved[mount_id]
-		if entry == null:
+	var dicById := {}
+	for nodShipPart in nodPartArray:
+		dicById[String(nodShipPart.strPartId)] = nodShipPart
+	var dicByMount := {}
+	for nodMountPoint in _ship_mounts():
+		dicByMount[String(nodMountPoint.strMountId)] = nodMountPoint
+	var dicSaved: Dictionary = objData["mounts"]
+	for strMountId: String in dicSaved:
+		var objEntry: Variant = dicSaved[strMountId]
+		if objEntry == null:
 			continue
-		var m: MountPoint = by_mount.get(mount_id)
-		var p: ShipPart = by_id.get(String(entry.get("part_id", "")))
-		if m == null:
-			problems.append("Unknown mount '%s'" % mount_id)
-		elif p == null:
-			problems.append("Unknown part '%s'" % entry.get("part_id"))
-		elif not m.can_accept(p):
-			problems.append("%s isn't allowed on %s" % [p.display_name(), mount_id])
+		var nodMountPoint: MountPoint = dicByMount.get(strMountId)
+		var nodShipPart: ShipPart = dicById.get(String(objEntry.get("part_id", "")))
+		if nodMountPoint == null:
+			strProblemArray.append("Unknown mount '%s'" % strMountId)
+		elif nodShipPart == null:
+			strProblemArray.append("Unknown part '%s'" % objEntry.get("part_id"))
+		elif not nodMountPoint.can_accept(nodShipPart):
+			strProblemArray.append("%s isn't allowed on %s" % [nodShipPart.display_name(), strMountId])
 		else:
-			p.yaw_deg = float(entry.get("yaw", 0.0))
-			attach(p, m)
+			nodShipPart.fltYawDeg = float(objEntry.get("yaw", 0.0))
+			attach(nodShipPart, nodMountPoint)
 	loadout_changed.emit()
-	return problems
+	return strProblemArray
 
 
 ## Moves every ship part back into the storage rack.
-func clear_ship(emit := true) -> void:
-	var free_slots: Array[MountPoint] = []
-	for m in _storage_slots():
-		if m.is_free():
-			free_slots.append(m)
-	for m in _ship_mounts():
-		if m.part:
-			var p := m.part
-			p.yaw_deg = 0.0
-			attach(p, free_slots.pop_front())
-	if emit:
+func clear_ship(bolEmit := true) -> void:
+	var nodFreeSlotArray: Array[MountPoint] = []
+	for nodMountPoint in _storage_slots():
+		if nodMountPoint.is_free():
+			nodFreeSlotArray.append(nodMountPoint)
+	for nodMountPoint in _ship_mounts():
+		if nodMountPoint.nodPart:
+			var nodShipPart := nodMountPoint.nodPart
+			nodShipPart.fltYawDeg = 0.0
+			attach(nodShipPart, nodFreeSlotArray.pop_front())
+	if bolEmit:
 		loadout_changed.emit()
 
 
 # --- UI ------------------------------------------------------------------
 
 func _build_ui() -> void:
-	var ui := CanvasLayer.new()
-	add_child(ui)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 84)
-	ui.add_child(panel)
-	var v := VBoxContainer.new()
-	v.custom_minimum_size.x = 330
-	panel.add_child(v)
-	var title := Label.new()
-	title.text = "Ship loadout"
-	title.add_theme_font_size_override("font_size", 22)
-	v.add_child(title)
-	v.add_child(_loadout_label)
-	var row := HBoxContainer.new()
-	v.add_child(row)
-	for spec in [["Save", _on_save], ["Load", _on_load], ["Clear ship", func() -> void: clear_ship()]]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(spec[1])
-		row.add_child(b)
-	var show_file := CheckBox.new()
-	show_file.text = "Show saved file"
-	show_file.focus_mode = Control.FOCUS_NONE
-	show_file.toggled.connect(func(on: bool) -> void:
-		_json_view.visible = on
-		_json_view.text = FileAccess.get_file_as_string(SAVE_PATH) if FileAccess.file_exists(SAVE_PATH) else "(not saved yet)")
-	v.add_child(show_file)
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.custom_minimum_size.x = 330
-	_status.add_theme_color_override("font_color", Color(1, 0.9, 0.5))
-	v.add_child(_status)
-	_json_view.visible = false
-	_json_view.editable = false
-	_json_view.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_json_view.position = Vector2(-430, 84)
-	_json_view.size = Vector2(420, 560)
-	_json_view.add_theme_font_size_override("font_size", 12)
-	ui.add_child(_json_view)
+	var nodUi := CanvasLayer.new()
+	add_child(nodUi)
+	var nodPanel := PanelContainer.new()
+	nodPanel.position = Vector2(12, 84)
+	nodUi.add_child(nodPanel)
+	var nodVBoxContainer := VBoxContainer.new()
+	nodVBoxContainer.custom_minimum_size.x = 330
+	nodPanel.add_child(nodVBoxContainer)
+	var nodTitle := Label.new()
+	nodTitle.text = "Ship loadout"
+	nodTitle.add_theme_font_size_override("font_size", 22)
+	nodVBoxContainer.add_child(nodTitle)
+	nodVBoxContainer.add_child(_nodLoadoutLabel)
+	var nodRow := HBoxContainer.new()
+	nodVBoxContainer.add_child(nodRow)
+	for objSpecArray: Array in [["Save", _on_save], ["Load", _on_load], ["Clear ship", func() -> void: clear_ship()]]:
+		var nodButton := Button.new()
+		nodButton.text = objSpecArray[0]
+		nodButton.focus_mode = Control.FOCUS_NONE
+		nodButton.pressed.connect(objSpecArray[1])
+		nodRow.add_child(nodButton)
+	var nodShowFile := CheckBox.new()
+	nodShowFile.text = "Show saved file"
+	nodShowFile.focus_mode = Control.FOCUS_NONE
+	nodShowFile.toggled.connect(func(bolOn: bool) -> void:
+		_nodJsonView.visible = bolOn
+		_nodJsonView.text = FileAccess.get_file_as_string(SAVE_PATH) if FileAccess.file_exists(SAVE_PATH) else "(not saved yet)")
+	nodVBoxContainer.add_child(nodShowFile)
+	_nodStatus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_nodStatus.custom_minimum_size.x = 330
+	_nodStatus.add_theme_color_override("font_color", Color(1, 0.9, 0.5))
+	nodVBoxContainer.add_child(_nodStatus)
+	_nodJsonView.visible = false
+	_nodJsonView.editable = false
+	_nodJsonView.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_nodJsonView.position = Vector2(-430, 84)
+	_nodJsonView.size = Vector2(420, 560)
+	_nodJsonView.add_theme_font_size_override("font_size", 12)
+	nodUi.add_child(_nodJsonView)
 
 
 func _refresh_loadout_text() -> void:
-	var lines := PackedStringArray()
-	for m in _ship_mounts():
-		lines.append("%-17s %s" % [m.mount_id, m.part.display_name() if m.part else "-"])
-	_loadout_label.text = "\n".join(lines)
+	var strLineArray := PackedStringArray()
+	for nodMountPoint in _ship_mounts():
+		strLineArray.append("%-17s %s" % [nodMountPoint.strMountId, nodMountPoint.nodPart.display_name() if nodMountPoint.nodPart else "-"])
+	_nodLoadoutLabel.text = "\n".join(strLineArray)
 
 
 func _on_save() -> void:
-	var err := save_loadout()
-	_status.text = "Saved to %s (%s)" % [ProjectSettings.globalize_path(SAVE_PATH), error_string(err)]
-	if _json_view.visible:
-		_json_view.text = FileAccess.get_file_as_string(SAVE_PATH)
+	var intErr := save_loadout()
+	_nodStatus.text = "Saved to %s (%s)" % [ProjectSettings.globalize_path(SAVE_PATH), error_string(intErr)]
+	if _nodJsonView.visible:
+		_nodJsonView.text = FileAccess.get_file_as_string(SAVE_PATH)
 
 
 func _on_load() -> void:
-	var problems := load_loadout()
-	_status.text = "Loaded." if problems.is_empty() else "Loaded with problems:\n" + "\n".join(problems)
+	var strProblemArray := load_loadout()
+	_nodStatus.text = "Loaded." if strProblemArray.is_empty() else "Loaded with problems:\n" + "\n".join(strProblemArray)

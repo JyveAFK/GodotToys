@@ -13,60 +13,60 @@ signal damaged(amount: float, source: Node)
 signal healed(amount: float)
 signal died
 
-@export var max_health := 100.0
+@export var fltMaxHealth := 100.0
 ## Seconds of invulnerability after a hit (0 = none). Stops multi-hit per frame.
-@export var invulnerability_time := 0.0
+@export var fltInvulnerabilityTime := 0.0
 
-var current_health: float
-var is_dead := false
-var _invulnerable_until := 0.0
+var fltCurrentHealth: float
+var bolIsDead := false
+var _fltInvulnerableUntil := 0.0
 
 
 func _ready() -> void:
-	current_health = max_health
+	fltCurrentHealth = fltMaxHealth
 
 
-func damage(amount: float, source: Node = null) -> void:
-	if is_dead or amount <= 0.0:
+func damage(fltAmount: float, nodSource: Node = null) -> void:
+	if bolIsDead or fltAmount <= 0.0:
 		return
-	var now := Time.get_ticks_msec() / 1000.0
-	if now < _invulnerable_until:
+	var fltNow := Time.get_ticks_msec() / 1000.0
+	if fltNow < _fltInvulnerableUntil:
 		return
-	_invulnerable_until = now + invulnerability_time
-	current_health = maxf(current_health - amount, 0.0)
-	damaged.emit(amount, source)
-	health_changed.emit(current_health, max_health)
-	if current_health <= 0.0:
-		is_dead = true
+	_fltInvulnerableUntil = fltNow + fltInvulnerabilityTime
+	fltCurrentHealth = maxf(fltCurrentHealth - fltAmount, 0.0)
+	damaged.emit(fltAmount, nodSource)
+	health_changed.emit(fltCurrentHealth, fltMaxHealth)
+	if fltCurrentHealth <= 0.0:
+		bolIsDead = true
 		died.emit()
 
 
-func heal(amount: float) -> void:
-	if is_dead or amount <= 0.0:
+func heal(fltAmount: float) -> void:
+	if bolIsDead or fltAmount <= 0.0:
 		return
-	var before := current_health
-	current_health = minf(current_health + amount, max_health)
-	if current_health > before:
-		healed.emit(current_health - before)
-		health_changed.emit(current_health, max_health)
+	var fltBefore := fltCurrentHealth
+	fltCurrentHealth = minf(fltCurrentHealth + fltAmount, fltMaxHealth)
+	if fltCurrentHealth > fltBefore:
+		healed.emit(fltCurrentHealth - fltBefore)
+		health_changed.emit(fltCurrentHealth, fltMaxHealth)
 
 
 func revive() -> void:
-	is_dead = false
-	current_health = max_health
-	health_changed.emit(current_health, max_health)
+	bolIsDead = false
+	fltCurrentHealth = fltMaxHealth
+	health_changed.emit(fltCurrentHealth, fltMaxHealth)
 
 
-## Finds a HealthComponent on `node` or its direct children (or null).
+## Finds a HealthComponent on `nodNode` or its direct children (or null).
 ## Lets weapons damage anything without knowing what it is.
-static func find_in(node: Node) -> HealthComponent:
-	if node is HealthComponent:
-		return node
-	for child in node.get_children():
-		if child is HealthComponent:
-			return child
+static func find_in(nodNode: Node) -> HealthComponent:
+	if nodNode is HealthComponent:
+		return nodNode
+	for nodChild in nodNode.get_children():
+		if nodChild is HealthComponent:
+			return nodChild
 	return null
 
 
 func get_ratio() -> float:
-	return current_health / max_health if max_health > 0.0 else 0.0
+	return fltCurrentHealth / fltMaxHealth if fltMaxHealth > 0.0 else 0.0

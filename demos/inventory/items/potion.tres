@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_item")
-id = &"potion"
-display_name = "Health Potion"
-description = "Restores some health."
-type = 2
-color = Color(0.9, 0.2, 0.25, 1)
-max_stack = 10
-value = 15
-heal_amount = 25.0
+strId = &"potion"
+strDisplayName = "Health Potion"
+strDescription = "Restores some health."
+intType = 2
+colColor = Color(0.9, 0.2, 0.25, 1)
+intMaxStack = 10
+intValue = 15
+fltHealAmount = 25.0

@@ -1,6 +1,6 @@
 # Code map
 
-Godot 4.7 / GDScript. A launcher (`ui/main_menu.tscn`) lists demos from `demos/demo_registry.gd`; each demo is a scene that builds most of its content in code. Shared services are **autoloads** (`autoload/`), reusable building blocks are in `core/` and `ui/`, and each feature's own code lives in its `demos/<feature>/` folder. Systems talk through `EventBus` signals rather than calling each other. For the feature-by-feature table, conventions and Godot 4 gotchas, see [README.md](README.md).
+Godot 4.7 / GDScript (variables follow the naming rule in CLAUDE.md: `fltSpeed`, `nodPlayer`...). A launcher (`ui/main_menu.tscn`) lists demos from `demos/demo_registry.gd`; each demo is a scene that builds most of its content in code. Shared services are **autoloads** (`autoload/`), reusable building blocks are in `core/` and `ui/`, and each feature's own code lives in its `demos/<feature>/` folder. Systems talk through `EventBus` signals rather than calling each other. For the feature-by-feature table, conventions and Godot 4 gotchas, see [README.md](README.md).
 
 ## Autoloads (`autoload/`, load order as in project.godot)
 
@@ -11,7 +11,7 @@ Godot 4.7 / GDScript. A launcher (`ui/main_menu.tscn`) lists demos from `demos/d
 | `settings.gd` | `user://settings.cfg` (ConfigFile): audio, video, gameplay, remaps | `AudioManager` buses, `InputSetup`, `ui/settings_menu.gd` |
 | `audio_manager.gd` | Creates Music/SFX buses, SFX pool, 3D one-shots, music crossfade, generated `beep()` | Used by most demos for feedback sounds |
 | `game_state.gd` | Persistent data: name, gold, flags, the player `Inventory` | Serialized by `SaveManager`; includes `QuestManager` state |
-| `quest_manager.gd` | Data-defined quests advanced by `EventBus` events | `GameState.gold` rewards; started from dialogue actions |
+| `quest_manager.gd` | Data-defined quests advanced by `EventBus` events | `GameState.intGold` rewards; started from dialogue actions |
 | `save_manager.gd` | JSON save slots, encryption, atomic writes, versioning, "persist" group | `GameState.to_dict/from_dict`; nodes with `save_data()/load_data()` |
 | `scene_loader.gd` | Fade + threaded scene change with progress | Called by the menu, pause menu, demos |
 | `demo_overlay.gd` | Help text, F1 back to menu, F3 performance overlay | Demos call `set_help()` |
@@ -38,7 +38,7 @@ Godot 4.7 / GDScript. A launcher (`ui/main_menu.tscn`) lists demos from `demos/d
 | `vehicle` | `car.gd` (VehicleBody3D, faces +Z), `ball_car.gd` (rolling ball, model faces -Z), `chase_camera.gd`, `vehicle_demo.gd` (enter/exit) | `PlayerFPS`, `PlayerHUD` |
 | `topdown_shooter` | `player_topdown.gd`, `enemy_topdown.gd`, `bullet.gd` | `ObjectPool`, hit/hurtboxes, `HealthComponent`, `shaders/hit_flash.gdshader` |
 | `enemy_ai` | `enemy_3d.gd` + `states/` (patrol, chase, attack, dead), `hitscan_weapon.gd` | `StateMachine`, `HealthComponent`, runtime navmesh bake |
-| `interaction` | `door.gd`, `light_switch.gd`, `pickup.gd`, `chest.gd` (persist) | `PlayerFPS` contract, `GameState.inventory` |
+| `interaction` | `door.gd`, `light_switch.gd`, `pickup.gd`, `chest.gd` (persist) | `PlayerFPS` contract, `GameState.objInventory` |
 | `inventory` | `inventory_grid_ui.gd`, `inventory_slot_ui.gd` (drag & drop) | `core/inventory`, `SaveManager` |
 | `dialogue` | `dialogue_runner.gd` (logic), `dialogue_box.gd` (UI), `merchant.json`, `guard.json` | `GameState`, `QuestManager`, `ItemDatabase` |
 | `quests` | `quest_demo.gd` (UI only) | `QuestManager`, `EventBus` |

@@ -14,117 +14,117 @@ extends CharacterBody3D
 ##   └─ StateMachine
 ##      ├─ Patrol ├─ Chase ├─ Attack └─ Dead
 
-@export var walk_speed := 2.5
-@export var run_speed := 5.0
-@export var sight_range := 18.0
-@export_range(10, 180) var fov_deg := 110.0
-@export var attack_range := 2.0
-@export var attack_damage := 10.0
-@export var attack_cooldown := 1.0
-@export var turn_speed := 8.0
+@export var fltWalkSpeed := 2.5
+@export var fltRunSpeed := 5.0
+@export var fltSightRange := 18.0
+@export_range(10, 180) var fltFovDeg := 110.0
+@export var fltAttackRange := 2.0
+@export var fltAttackDamage := 10.0
+@export var fltAttackCooldown := 1.0
+@export var fltTurnSpeed := 8.0
 
 ## Set by the level: who to hunt and where to patrol.
-var target: Node3D
-var patrol_points: Array[Vector3] = []
-var last_known_target_position := Vector3.ZERO
+var nodTarget: Node3D
+var vc3PatrolPointArray: Array[Vector3] = []
+var vc3LastKnownTargetPosition := Vector3.ZERO
 
-var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _fltGravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-@onready var agent: NavigationAgent3D = $NavigationAgent3D
-@onready var health: HealthComponent = $HealthComponent
-@onready var state_machine: StateMachine = $StateMachine
-@onready var status_label: Label3D = $StatusLabel
-@onready var model: Node3D = $Model
+@onready var nodAgent: NavigationAgent3D = $NavigationAgent3D
+@onready var nodHealth: HealthComponent = $HealthComponent
+@onready var nodStateMachine: StateMachine = $StateMachine
+@onready var nodStatusLabel: Label3D = $StatusLabel
+@onready var nodModel: Node3D = $Model
 
 
 func _ready() -> void:
-	health.health_changed.connect(func(_c: float, _m: float) -> void: _update_label())
-	health.damaged.connect(_on_damaged)
-	health.died.connect(func() -> void: state_machine.transition_to(&"Dead"))
-	state_machine.state_changed.connect(func(_f: StringName, _t: StringName) -> void: _update_label())
+	nodHealth.health_changed.connect(func(_fltCurrent: float, _fltMaximum: float) -> void: _update_label())
+	nodHealth.damaged.connect(_on_damaged)
+	nodHealth.died.connect(func() -> void: nodStateMachine.transition_to(&"Dead"))
+	nodStateMachine.state_changed.connect(func(_strFrom: StringName, _strTo: StringName) -> void: _update_label())
 
 
 ## Walks toward agent.target_position. Call every physics frame from a state.
-func move_along_path(speed: float, delta: float) -> void:
+func move_along_path(fltSpeed: float, fltDelta: float) -> void:
 	if not is_on_floor():
-		velocity.y -= _gravity * delta
-	if agent.is_navigation_finished():
-		velocity.x = move_toward(velocity.x, 0.0, speed)
-		velocity.z = move_toward(velocity.z, 0.0, speed)
+		velocity.y -= _fltGravity * fltDelta
+	if nodAgent.is_navigation_finished():
+		velocity.x = move_toward(velocity.x, 0.0, fltSpeed)
+		velocity.z = move_toward(velocity.z, 0.0, fltSpeed)
 	else:
-		var next := agent.get_next_path_position()
-		var dir := next - global_position
-		dir.y = 0.0
-		dir = dir.normalized()
-		velocity.x = dir.x * speed
-		velocity.z = dir.z * speed
-		face(global_position + dir, delta)
+		var vc3Next := nodAgent.get_next_path_position()
+		var vc3Dir := vc3Next - global_position
+		vc3Dir.y = 0.0
+		vc3Dir = vc3Dir.normalized()
+		velocity.x = vc3Dir.x * fltSpeed
+		velocity.z = vc3Dir.z * fltSpeed
+		face(global_position + vc3Dir, fltDelta)
 	move_and_slide()
 
 
 ## Stands still (but still falls) - used while attacking or waiting.
-func stand(delta: float) -> void:
+func stand(fltDelta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if not is_on_floor():
-		velocity.y -= _gravity * delta
+		velocity.y -= _fltGravity * fltDelta
 	move_and_slide()
 
 
-func face(point: Vector3, delta: float) -> void:
-	var dir := point - global_position
-	dir.y = 0.0
-	if dir.length_squared() < 0.0001:
+func face(vc3Point: Vector3, fltDelta: float) -> void:
+	var vc3Dir := vc3Point - global_position
+	vc3Dir.y = 0.0
+	if vc3Dir.length_squared() < 0.0001:
 		return
-	var target_yaw := atan2(-dir.x, -dir.z)
-	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+	var fltTargetYaw := atan2(-vc3Dir.x, -vc3Dir.z)
+	rotation.y = lerp_angle(rotation.y, fltTargetYaw, 1.0 - exp(-fltTurnSpeed * fltDelta))
 
 
 ## Distance + field-of-view cone + line-of-sight raycast.
 func can_see_target() -> bool:
-	if not is_instance_valid(target):
+	if not is_instance_valid(nodTarget):
 		return false
-	var eyes := global_position + Vector3.UP * 1.5
-	var target_point := target.global_position + Vector3.UP * 1.2
-	var to_target := target_point - eyes
-	if to_target.length() > sight_range:
+	var vc3Eyes := global_position + Vector3.UP * 1.5
+	var vc3TargetPoint := nodTarget.global_position + Vector3.UP * 1.2
+	var vc3ToTarget := vc3TargetPoint - vc3Eyes
+	if vc3ToTarget.length() > fltSightRange:
 		return false
-	var forward := -global_basis.z
-	if forward.angle_to(Vector3(to_target.x, 0, to_target.z)) > deg_to_rad(fov_deg) / 2.0:
+	var vc3Forward := -global_basis.z
+	if vc3Forward.angle_to(Vector3(vc3ToTarget.x, 0, vc3ToTarget.z)) > deg_to_rad(fltFovDeg) / 2.0:
 		return false
 	# Raycast through the physics space directly (no RayCast3D node needed).
-	var query := PhysicsRayQueryParameters3D.create(eyes, target_point, Layers.WORLD)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
+	var objQuery := PhysicsRayQueryParameters3D.create(vc3Eyes, vc3TargetPoint, Layers.WORLD)
+	var dicHit := get_world_3d().direct_space_state.intersect_ray(objQuery)
+	if not dicHit.is_empty():
 		return false  # a wall is in the way
-	last_known_target_position = target.global_position
+	vc3LastKnownTargetPosition = nodTarget.global_position
 	return true
 
 
 func distance_to_target() -> float:
-	return global_position.distance_to(target.global_position) if is_instance_valid(target) else INF
+	return global_position.distance_to(nodTarget.global_position) if is_instance_valid(nodTarget) else INF
 
 
-func _on_damaged(_amount: float, source: Node) -> void:
+func _on_damaged(_fltAmount: float, nodSource: Node) -> void:
 	# Getting shot makes us aware of the shooter even from behind.
-	if source is Node3D and state_machine.current and state_machine.current.name in [&"Patrol"]:
-		last_known_target_position = (source as Node3D).global_position
-		state_machine.transition_to(&"Chase")
-	var body := $Model/Body as MeshInstance3D
-	body.material_overlay = _flash_material()
+	if nodSource is Node3D and nodStateMachine.nodCurrent and nodStateMachine.nodCurrent.name in [&"Patrol"]:
+		vc3LastKnownTargetPosition = (nodSource as Node3D).global_position
+		nodStateMachine.transition_to(&"Chase")
+	var nodBody := $Model/Body as MeshInstance3D
+	nodBody.material_overlay = _flash_material()
 	get_tree().create_timer(0.1).timeout.connect(func() -> void:
-		if is_instance_valid(body):
-			body.material_overlay = null)
+		if is_instance_valid(nodBody):
+			nodBody.material_overlay = null)
 
 
 func _flash_material() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(1, 1, 1, 0.7)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	return m
+	var resStandardMaterial3D := StandardMaterial3D.new()
+	resStandardMaterial3D.albedo_color = Color(1, 1, 1, 0.7)
+	resStandardMaterial3D.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	resStandardMaterial3D.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return resStandardMaterial3D
 
 
 func _update_label() -> void:
-	var state_name := state_machine.current.name if state_machine.current else &"-"
-	status_label.text = "%s\n%d HP" % [state_name, ceili(health.current_health)]
+	var strStateName := nodStateMachine.nodCurrent.name if nodStateMachine.nodCurrent else &"-"
+	nodStatusLabel.text = "%s\n%d HP" % [strStateName, ceili(nodHealth.fltCurrentHealth)]

@@ -65,20 +65,45 @@ A library of features that games and apps commonly need, written for **Godot 4.7
 | `SceneLoader` | Fade + threaded scene changes. |
 | `DemoOverlay` | Help text, F1/F3 handling. |
 
+**Naming rule for variables** (members, exported properties, parameters, locals, loop and lambda variables):
+
+camelCase with a type prefix, so every use shows the type.
+
+| Prefix | Type | Example |
+|---|---|---|
+| `str` | String, StringName, NodePath | `strPlayerName` |
+| `int` | int, and enums (incl. `Error`, `Key`, own enums) | `intAmount` |
+| `flt` | float | `fltWalkSpeed` |
+| `bol` | bool | `bolIsOpen` |
+| `vc3` / `vc2` | Vector3(i) / Vector2(i) | `vc3Direction` |
+| `dic` | Dictionary | `dicSaveData` |
+| `col` | Color | `colTint` |
+| `trn` | Transform3D/2D, Basis, Quaternion | `trnBlended` |
+| `nod` | anything that is a Node (engine or own class) | `nodPlayer`, `nodHealth` |
+| `res` | anything that is a Resource (meshes, materials, ItemData, InputEvent...) | `resItem` |
+| `obj` | other objects (Inventory, Tween, Callable, Rect2...) and untyped Variant values | `objTween` |
+
+- Arrays take the element's prefix and end in `Array`: `strNameArray`, `intRowArray`, `nodMountArray`, `dicSlotArray`.
+- Private members and unused parameters keep their leading underscore: `_fltCooldown`, `_fltDelta`.
+- Use `int` in GDScript (`lng` is only for C# longs).
+- Not renamed: function and signal names (and signal parameters), constants (`UPPER_CASE`), enums, engine properties, and third-party/addon code.
+- Dictionary keys and save-file keys are data, not variables: they stay `snake_case` (`dicSlot.amount`, `"player_name"` in saves), so existing save files keep loading.
+- Every variable is statically typed: explicit (`var fltSpeed: float`) or inferred (`var fltSpeed := 5.0`). Give loop variables a type when the list is a literal or untyped (`for intSide: int in [-1, 1]`).
+
 **Patterns used throughout:**
 
 - **Composition over inheritance.** Behaviour comes from small nodes you add: `HealthComponent`, `Hitbox2D`/`Hurtbox2D`, `ObjectPool`, `StateMachine`.
 - **Signals go up, calls go down.** Children emit signals and parents call methods on children. Unrelated systems talk through `EventBus`.
 - **Duck-typed contracts with groups.** For example, anything in the `"interactable"` group with an `interact()` method can be used by the player. Anything in the `"persist"` group with `save_data()`/`load_data()` is saved.
 - **Model and view are separate.** `Inventory` and `DialogueRunner` have no UI code, so they can be tested headless and shown by any UI.
-- **Frame-rate-independent smoothing** with `lerp(a, b, 1.0 - exp(-speed * delta))`.
+- **Frame-rate-independent smoothing** with `lerp(a, b, 1.0 - exp(-fltSpeed * fltDelta))`.
 - **Physics layers** are named in project.godot and exposed as constants in `core/layers.gd` (`Layers.PLAYER`, `Layers.WORLD`...).
 
 **Gotchas these demos handle** (all things LLMs commonly get wrong for Godot 4):
 
 - Godot 4 names: `CharacterBody3D` (not KinematicBody), `velocity` + `move_and_slide()` with no arguments, `@export`/`@onready` annotations, `signal.emit()`/`signal.connect(callable)`, `Tween` from `create_tween()` (not a node), `instantiate()` (not `instance()`), `FileAccess`/`DirAccess` (not File/Directory).
 - `VehicleBody3D` drives along **+Z**, while cameras and characters face **-Z**.
-- `:=` can't infer a type from a Variant (dictionary/array element). Write `var x: int = dict["k"]`.
+- `:=` can't infer a type from a Variant (dictionary/array element). Write `var intCount: int = dicData["count"]`.
 - Disabling collision objects inside a physics callback must be deferred (see `ObjectPool.release`).
 - Sub-resources are shared between scene instances. Duplicate before mutating (see the crouch capsule).
 - `remap()` is a global function, so don't name your own methods `remap`.

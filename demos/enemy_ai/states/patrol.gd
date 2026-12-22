@@ -1,33 +1,33 @@
 extends State
 ## Walk between patrol points, pausing at each. Switch to Chase on sight.
 
-@export var wait_time := 1.5
+@export var fltWaitTime := 1.5
 
-var _index := 0
-var _wait := 0.0
-
-
-func enter(_previous: StringName, _data: Dictionary) -> void:
-	var e := actor as Enemy3D
-	_wait = 0.0
-	if not e.patrol_points.is_empty():
-		e.agent.target_position = e.patrol_points[_index]
+var _intIndex := 0
+var _fltWait := 0.0
 
 
-func physics_update(delta: float) -> void:
-	var e := actor as Enemy3D
-	if e.can_see_target():
+func enter(_strPrevious: StringName, _dicData: Dictionary) -> void:
+	var nodEnemy3D := nodActor as Enemy3D
+	_fltWait = 0.0
+	if not nodEnemy3D.vc3PatrolPointArray.is_empty():
+		nodEnemy3D.nodAgent.target_position = nodEnemy3D.vc3PatrolPointArray[_intIndex]
+
+
+func physics_update(fltDelta: float) -> void:
+	var nodEnemy3D := nodActor as Enemy3D
+	if nodEnemy3D.can_see_target():
 		finished.emit(&"Chase", {})
 		return
-	if e.patrol_points.is_empty():
-		e.stand(delta)
+	if nodEnemy3D.vc3PatrolPointArray.is_empty():
+		nodEnemy3D.stand(fltDelta)
 		return
-	if e.agent.is_navigation_finished():
-		e.stand(delta)
-		_wait += delta
-		if _wait >= wait_time:
-			_wait = 0.0
-			_index = (_index + 1) % e.patrol_points.size()
-			e.agent.target_position = e.patrol_points[_index]
+	if nodEnemy3D.nodAgent.is_navigation_finished():
+		nodEnemy3D.stand(fltDelta)
+		_fltWait += fltDelta
+		if _fltWait >= fltWaitTime:
+			_fltWait = 0.0
+			_intIndex = (_intIndex + 1) % nodEnemy3D.vc3PatrolPointArray.size()
+			nodEnemy3D.nodAgent.target_position = nodEnemy3D.vc3PatrolPointArray[_intIndex]
 	else:
-		e.move_along_path(e.walk_speed, delta)
+		nodEnemy3D.move_along_path(nodEnemy3D.fltWalkSpeed, fltDelta)

@@ -122,4 +122,4 @@ shape = SubResource("BoxShape3D_enter")
 [node name="ChaseCamera" type="Camera3D" parent="Model"]
 fov = 70.0
 script = ExtResource("2_cam")
-target_faces_positive_z = false
+bolTargetFacesPositiveZ = false

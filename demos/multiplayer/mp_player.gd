@@ -5,22 +5,22 @@ extends CharacterBody2D
 ## reads input and moves; MultiplayerSynchronizer copies position (and name,
 ## colour) to everyone else.
 
-@export var player_name := "":
-	set(v):
-		player_name = v
+@export var strPlayerName := "":
+	set(strValue):
+		strPlayerName = strValue
 		if is_node_ready():
-			$NameLabel.text = v
-@export var color := Color.WHITE:
-	set(v):
-		color = v
+			$NameLabel.text = strValue
+@export var colColor := Color.WHITE:
+	set(colValue):
+		colColor = colValue
 		if is_node_ready():
-			$Body.color = v
+			$Body.color = colValue
 
 const SPEED := 300.0
 
 ## Set by the lobby before connecting. Static = shared by all instances, so the
 ## avatar that gets spawned for us (by the server!) can still find our name.
-static var local_name := ""
+static var strLocalName := ""
 
 
 func _enter_tree() -> void:
@@ -29,17 +29,17 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	$NameLabel.text = player_name
-	$Body.color = color
+	$NameLabel.text = strPlayerName
+	$Body.color = colColor
 	if is_multiplayer_authority():
 		# Our own avatar: pick name/colour; the synchronizer sends them out.
-		player_name = local_name if local_name != "" else "Player %d" % name.to_int()
-		color = Color.from_hsv(fmod(name.to_int() * 0.618, 1.0), 0.6, 0.95)
+		strPlayerName = strLocalName if strLocalName != "" else "Player %d" % name.to_int()
+		colColor = Color.from_hsv(fmod(name.to_int() * 0.618, 1.0), 0.6, 0.95)
 		$Camera2D.enabled = true
 		$Camera2D.make_current()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(_fltDelta: float) -> void:
 	if not is_multiplayer_authority():
 		return  # remote copies are moved by the synchronizer
 	velocity = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back") * SPEED

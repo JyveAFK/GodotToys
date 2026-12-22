@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_item")
-id = &"gem"
-display_name = "Blue Gem"
-description = "Rare and valuable."
-type = 0
-color = Color(0.25, 0.55, 1, 1)
-max_stack = 5
-value = 100
-heal_amount = 0.0
+strId = &"gem"
+strDisplayName = "Blue Gem"
+strDescription = "Rare and valuable."
+intType = 0
+colColor = Color(0.25, 0.55, 1, 1)
+intMaxStack = 5
+intValue = 100
+fltHealAmount = 0.0

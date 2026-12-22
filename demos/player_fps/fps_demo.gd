@@ -10,13 +10,13 @@ func _ready() -> void:
 	LevelBuilder.add_floor(self)
 	LevelBuilder.add_test_course(self)
 
-	var player := PLAYER_SCENE.instantiate() as PlayerFPS
-	add_child(player)
-	player.teleport(Vector3(0, 0.1, 4))
+	var nodPlayer := PLAYER_SCENE.instantiate() as PlayerFPS
+	add_child(nodPlayer)
+	nodPlayer.teleport(Vector3(0, 0.1, 4))
 
-	var hud := PlayerHUD.new()
-	add_child(hud)
-	hud.connect_player(player)
+	var nodHud := PlayerHUD.new()
+	add_child(nodHud)
+	nodHud.connect_player(nodPlayer)
 
 	# A pause menu works the same in every 3D demo: just add it.
 	add_child(preload("res://ui/pause_menu.tscn").instantiate())

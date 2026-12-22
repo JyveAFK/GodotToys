@@ -16,12 +16,12 @@ extends Node
 
 const SFX_POOL_SIZE := 12
 
-var _sfx_pool: Array[AudioStreamPlayer] = []
-var _next_sfx := 0
-var _music_a := AudioStreamPlayer.new()
-var _music_b := AudioStreamPlayer.new()
-var _music_current: AudioStreamPlayer
-var _beep_cache := {}
+var _nodSfxPoolArray: Array[AudioStreamPlayer] = []
+var _intNextSfx := 0
+var _nodMusicA := AudioStreamPlayer.new()
+var _nodMusicB := AudioStreamPlayer.new()
+var _nodMusicCurrent: AudioStreamPlayer
+var _dicBeepCache := {}
 
 
 func _ready() -> void:
@@ -29,91 +29,91 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_bus("Music")
 	_ensure_bus("SFX")
-	for i in SFX_POOL_SIZE:
-		var p := AudioStreamPlayer.new()
-		p.bus = &"SFX"
-		add_child(p)
-		_sfx_pool.append(p)
-	for p in [_music_a, _music_b]:
-		p.bus = &"Music"
-		add_child(p)
-	_music_current = _music_a
+	for intIndex in SFX_POOL_SIZE:
+		var nodAudioStreamPlayer := AudioStreamPlayer.new()
+		nodAudioStreamPlayer.bus = &"SFX"
+		add_child(nodAudioStreamPlayer)
+		_nodSfxPoolArray.append(nodAudioStreamPlayer)
+	for nodAudioStreamPlayer: AudioStreamPlayer in [_nodMusicA, _nodMusicB]:
+		nodAudioStreamPlayer.bus = &"Music"
+		add_child(nodAudioStreamPlayer)
+	_nodMusicCurrent = _nodMusicA
 
 
-func _ensure_bus(bus_name: String) -> void:
-	if AudioServer.get_bus_index(bus_name) != -1:
+func _ensure_bus(strBusName: String) -> void:
+	if AudioServer.get_bus_index(strBusName) != -1:
 		return
 	AudioServer.add_bus()
-	var idx := AudioServer.bus_count - 1
-	AudioServer.set_bus_name(idx, bus_name)
-	AudioServer.set_bus_send(idx, &"Master")
+	var intIdx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(intIdx, strBusName)
+	AudioServer.set_bus_send(intIdx, &"Master")
 
 
 ## Plays a non-positional sound. Round-robins through the pool.
-func play_sfx(stream: AudioStream, volume_db := 0.0, pitch_variation := 0.05) -> void:
-	if stream == null:
+func play_sfx(resStream: AudioStream, fltVolumeDb := 0.0, fltPitchVariation := 0.05) -> void:
+	if resStream == null:
 		return
-	var p := _sfx_pool[_next_sfx]
-	_next_sfx = (_next_sfx + 1) % SFX_POOL_SIZE
-	p.stream = stream
-	p.volume_db = volume_db
-	p.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
-	p.play()
+	var nodAudioStreamPlayer := _nodSfxPoolArray[_intNextSfx]
+	_intNextSfx = (_intNextSfx + 1) % SFX_POOL_SIZE
+	nodAudioStreamPlayer.stream = resStream
+	nodAudioStreamPlayer.volume_db = fltVolumeDb
+	nodAudioStreamPlayer.pitch_scale = 1.0 + randf_range(-fltPitchVariation, fltPitchVariation)
+	nodAudioStreamPlayer.play()
 
 
 ## Plays a sound at a 3D position. The player frees itself when done.
-func play_sfx_3d(stream: AudioStream, position: Vector3, volume_db := 0.0) -> void:
-	if stream == null:
+func play_sfx_3d(resStream: AudioStream, vc3Position: Vector3, fltVolumeDb := 0.0) -> void:
+	if resStream == null:
 		return
-	var p := AudioStreamPlayer3D.new()
-	p.stream = stream
-	p.bus = &"SFX"
-	p.volume_db = volume_db
-	get_tree().current_scene.add_child(p)
-	p.global_position = position
-	p.finished.connect(p.queue_free)
-	p.play()
+	var nodAudioStreamPlayer3D := AudioStreamPlayer3D.new()
+	nodAudioStreamPlayer3D.stream = resStream
+	nodAudioStreamPlayer3D.bus = &"SFX"
+	nodAudioStreamPlayer3D.volume_db = fltVolumeDb
+	get_tree().current_scene.add_child(nodAudioStreamPlayer3D)
+	nodAudioStreamPlayer3D.global_position = vc3Position
+	nodAudioStreamPlayer3D.finished.connect(nodAudioStreamPlayer3D.queue_free)
+	nodAudioStreamPlayer3D.play()
 
 
 ## Crossfades to a new music track.
-func play_music(stream: AudioStream, fade_time := 1.0) -> void:
-	if _music_current.stream == stream and _music_current.playing:
+func play_music(resStream: AudioStream, fltFadeTime := 1.0) -> void:
+	if _nodMusicCurrent.stream == resStream and _nodMusicCurrent.playing:
 		return
-	var old := _music_current
-	var next := _music_b if old == _music_a else _music_a
-	next.stream = stream
-	next.volume_db = -60.0
-	next.play()
-	var t := create_tween().set_parallel()
-	t.tween_property(next, "volume_db", 0.0, fade_time)
-	t.tween_property(old, "volume_db", -60.0, fade_time)
-	t.chain().tween_callback(old.stop)
-	_music_current = next
+	var nodOld := _nodMusicCurrent
+	var nodNext := _nodMusicB if nodOld == _nodMusicA else _nodMusicA
+	nodNext.stream = resStream
+	nodNext.volume_db = -60.0
+	nodNext.play()
+	var objTween := create_tween().set_parallel()
+	objTween.tween_property(nodNext, "volume_db", 0.0, fltFadeTime)
+	objTween.tween_property(nodOld, "volume_db", -60.0, fltFadeTime)
+	objTween.chain().tween_callback(nodOld.stop)
+	_nodMusicCurrent = nodNext
 
 
-func stop_music(fade_time := 1.0) -> void:
-	var p := _music_current
-	create_tween().tween_property(p, "volume_db", -60.0, fade_time).finished.connect(p.stop)
+func stop_music(fltFadeTime := 1.0) -> void:
+	var nodAudioStreamPlayer := _nodMusicCurrent
+	create_tween().tween_property(nodAudioStreamPlayer, "volume_db", -60.0, fltFadeTime).finished.connect(nodAudioStreamPlayer.stop)
 
 
 ## Generates (and caches) a short sine "beep" as 16-bit PCM.
-func beep(frequency := 440.0, duration := 0.1, volume := 0.4) -> AudioStreamWAV:
-	var key := Vector3(frequency, duration, volume)
-	if _beep_cache.has(key):
-		return _beep_cache[key]
-	var mix_rate := 22050
-	var frames := int(mix_rate * duration)
-	var data := PackedByteArray()
-	data.resize(frames * 2)
-	for i in frames:
-		var t := float(i) / mix_rate
-		var envelope := 1.0 - float(i) / frames  # linear fade out, avoids clicks
-		var sample := sin(TAU * frequency * t) * volume * envelope
-		data.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = mix_rate
-	wav.stereo = false
-	wav.data = data
-	_beep_cache[key] = wav
-	return wav
+func beep(fltFrequency := 440.0, fltDuration := 0.1, fltVolume := 0.4) -> AudioStreamWAV:
+	var vc3CacheKey := Vector3(fltFrequency, fltDuration, fltVolume)
+	if _dicBeepCache.has(vc3CacheKey):
+		return _dicBeepCache[vc3CacheKey]
+	var intMixRate := 22050
+	var intFrames := int(intMixRate * fltDuration)
+	var intDataArray := PackedByteArray()
+	intDataArray.resize(intFrames * 2)
+	for intIndex in intFrames:
+		var fltTime := float(intIndex) / intMixRate
+		var fltEnvelope := 1.0 - float(intIndex) / intFrames  # linear fade out, avoids clicks
+		var fltSample := sin(TAU * fltFrequency * fltTime) * fltVolume * fltEnvelope
+		intDataArray.encode_s16(intIndex * 2, int(clampf(fltSample, -1.0, 1.0) * 32767.0))
+	var resWav := AudioStreamWAV.new()
+	resWav.format = AudioStreamWAV.FORMAT_16_BITS
+	resWav.mix_rate = intMixRate
+	resWav.stereo = false
+	resWav.data = intDataArray
+	_dicBeepCache[vc3CacheKey] = resWav
+	return resWav

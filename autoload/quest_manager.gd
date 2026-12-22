@@ -46,90 +46,90 @@ const QUESTS := {
 }
 
 ## quest_id -> {"status": Status, "progress": [int per objective]}
-var _state := {}
+var _dicState := {}
 
 
 func _ready() -> void:
-	EventBus.item_picked_up.connect(func(id: StringName, amount: int) -> void: _on_event("collect", id, amount))
-	EventBus.enemy_killed.connect(func(type: StringName) -> void: _on_event("kill", type, 1))
-	EventBus.location_reached.connect(func(id: StringName) -> void: _on_event("reach", id, 1))
+	EventBus.item_picked_up.connect(func(strId: StringName, intAmount: int) -> void: _on_event("collect", strId, intAmount))
+	EventBus.enemy_killed.connect(func(strType: StringName) -> void: _on_event("kill", strType, 1))
+	EventBus.location_reached.connect(func(strId: StringName) -> void: _on_event("reach", strId, 1))
 
 
-func start_quest(quest_id: StringName) -> void:
-	if not QUESTS.has(quest_id):
-		push_error("Unknown quest %s" % quest_id)
+func start_quest(strQuestId: StringName) -> void:
+	if not QUESTS.has(strQuestId):
+		push_error("Unknown quest %s" % strQuestId)
 		return
-	if get_status(quest_id) != Status.INACTIVE:
+	if get_status(strQuestId) != Status.INACTIVE:
 		return
-	var progress := []
-	for _o in QUESTS[quest_id]["objectives"]:
-		progress.append(0)
-	_state[quest_id] = {"status": Status.ACTIVE, "progress": progress}
-	quest_started.emit(quest_id)
+	var objProgressArray := []
+	for _dicObjective: Dictionary in QUESTS[strQuestId]["objectives"]:
+		objProgressArray.append(0)
+	_dicState[strQuestId] = {"status": Status.ACTIVE, "progress": objProgressArray}
+	quest_started.emit(strQuestId)
 
 
-func get_status(quest_id: StringName) -> Status:
-	if not _state.has(quest_id):
+func get_status(strQuestId: StringName) -> Status:
+	if not _dicState.has(strQuestId):
 		return Status.INACTIVE
-	return _state[quest_id]["status"]
+	return _dicState[strQuestId]["status"]
 
 
-func get_progress(quest_id: StringName, objective_index: int) -> int:
-	if not _state.has(quest_id):
+func get_progress(strQuestId: StringName, intObjectiveIndex: int) -> int:
+	if not _dicState.has(strQuestId):
 		return 0
-	return _state[quest_id]["progress"][objective_index]
+	return _dicState[strQuestId]["progress"][intObjectiveIndex]
 
 
 func get_active_quests() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for id: StringName in _state:
-		if _state[id]["status"] == Status.ACTIVE:
-			out.append(id)
-	return out
+	var strOutArray: Array[StringName] = []
+	for strId: StringName in _dicState:
+		if _dicState[strId]["status"] == Status.ACTIVE:
+			strOutArray.append(strId)
+	return strOutArray
 
 
 ## Objectives are completed in order: only the first unfinished one counts.
-func _on_event(type: String, target: StringName, amount: int) -> void:
-	for quest_id: StringName in get_active_quests():
-		var objectives: Array = QUESTS[quest_id]["objectives"]
-		var progress: Array = _state[quest_id]["progress"]
-		for i in objectives.size():
-			var obj: Dictionary = objectives[i]
-			if progress[i] >= obj["required"]:
+func _on_event(strType: String, strTarget: StringName, intAmount: int) -> void:
+	for strQuestId: StringName in get_active_quests():
+		var objObjectiveArray: Array = QUESTS[strQuestId]["objectives"]
+		var objProgressArray: Array = _dicState[strQuestId]["progress"]
+		for intIndex in objObjectiveArray.size():
+			var dicObj: Dictionary = objObjectiveArray[intIndex]
+			if objProgressArray[intIndex] >= dicObj["required"]:
 				continue  # already done, look at the next one
-			if obj["type"] == type and StringName(obj["target"]) == target:
-				progress[i] = mini(progress[i] + amount, obj["required"])
-				quest_progressed.emit(quest_id)
-				_check_complete(quest_id)
+			if dicObj["type"] == strType and StringName(dicObj["target"]) == strTarget:
+				objProgressArray[intIndex] = mini(objProgressArray[intIndex] + intAmount, dicObj["required"])
+				quest_progressed.emit(strQuestId)
+				_check_complete(strQuestId)
 			break  # stop at the first unfinished objective
 
 
-func _check_complete(quest_id: StringName) -> void:
-	var objectives: Array = QUESTS[quest_id]["objectives"]
-	var progress: Array = _state[quest_id]["progress"]
-	for i in objectives.size():
-		if progress[i] < objectives[i]["required"]:
+func _check_complete(strQuestId: StringName) -> void:
+	var objObjectiveArray: Array = QUESTS[strQuestId]["objectives"]
+	var objProgressArray: Array = _dicState[strQuestId]["progress"]
+	for intIndex in objObjectiveArray.size():
+		if objProgressArray[intIndex] < objObjectiveArray[intIndex]["required"]:
 			return
-	_state[quest_id]["status"] = Status.COMPLETED
-	GameState.gold += QUESTS[quest_id].get("reward_gold", 0)
-	quest_completed.emit(quest_id)
+	_dicState[strQuestId]["status"] = Status.COMPLETED
+	GameState.intGold += QUESTS[strQuestId].get("reward_gold", 0)
+	quest_completed.emit(strQuestId)
 
 
 func reset() -> void:
-	_state.clear()
+	_dicState.clear()
 
 
 func to_dict() -> Dictionary:
-	var out := {}
-	for id: StringName in _state:
-		out[String(id)] = {"status": int(_state[id]["status"]), "progress": _state[id]["progress"].duplicate()}
-	return out
+	var dicOut := {}
+	for strId: StringName in _dicState:
+		dicOut[String(strId)] = {"status": int(_dicState[strId]["status"]), "progress": _dicState[strId]["progress"].duplicate()}
+	return dicOut
 
 
-func from_dict(d: Dictionary) -> void:
-	_state.clear()
-	for id: String in d:
-		var progress := []
-		for p: Variant in d[id]["progress"]:
-			progress.append(int(p))  # JSON numbers come back as floats
-		_state[StringName(id)] = {"status": int(d[id]["status"]) as Status, "progress": progress}
+func from_dict(dicData: Dictionary) -> void:
+	_dicState.clear()
+	for strId: String in dicData:
+		var objProgressArray := []
+		for objObject: Variant in dicData[strId]["progress"]:
+			objProgressArray.append(int(objObject))  # JSON numbers come back as floats
+		_dicState[StringName(strId)] = {"status": int(dicData[strId]["status"]) as Status, "progress": objProgressArray}
