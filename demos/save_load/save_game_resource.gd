@@ -8,9 +8,9 @@ extends Resource
 ##       loaded. Never load resource saves that players can share/download.
 ##       Prefer JSON (SaveManager) for anything that leaves the player's PC.
 
-@export var player_name := ""
-@export var gold := 0
-@export var play_time := 0.0
-@export var token_positions: Array[Vector2] = []
-@export var token_colors: Array[Color] = []
-@export var saved_at := ""
+@export var strPlayerName := ""
+@export var intGold := 0
+@export var fltPlayTime := 0.0
+@export var vc2TokenPositionArray: Array[Vector2] = []
+@export var colTokenColorArray: Array[Color] = []
+@export var strSavedAt := ""

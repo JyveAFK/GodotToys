@@ -2,81 +2,81 @@ extends Control
 ## Launcher: builds a button per entry in DemoRegistry.DEMOS, grouped by category.
 ## Shows building a whole UI from code with containers (no manual positioning).
 
-var _description: Label
+var _nodDescription: Label
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
 
-	var bg := ColorRect.new()
-	bg.color = Color(0.11, 0.12, 0.15)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	var nodColorRect := ColorRect.new()
+	nodColorRect.color = Color(0.11, 0.12, 0.15)
+	nodColorRect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(nodColorRect)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
-	add_child(margin)
+	var nodMargin := MarginContainer.new()
+	nodMargin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for strSide: String in ["left", "right", "top", "bottom"]:
+		nodMargin.add_theme_constant_override("margin_" + strSide, 32)
+	add_child(nodMargin)
 
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 12)
-	margin.add_child(root)
+	var nodRoot := VBoxContainer.new()
+	nodRoot.add_theme_constant_override("separation", 12)
+	nodMargin.add_child(nodRoot)
 
-	var title := Label.new()
-	title.text = "Godot Reference Project"
-	title.add_theme_font_size_override("font_size", 34)
-	root.add_child(title)
+	var nodTitle := Label.new()
+	nodTitle.text = "Godot Reference Project"
+	nodTitle.add_theme_font_size_override("font_size", 34)
+	nodRoot.add_child(nodTitle)
 
-	var subtitle := Label.new()
-	subtitle.text = "Godot %s - pick a demo. F1 returns here from any demo, F3 toggles the debug overlay." % Engine.get_version_info().string
-	subtitle.modulate = Color(1, 1, 1, 0.7)
-	root.add_child(subtitle)
+	var nodSubtitle := Label.new()
+	nodSubtitle.text = "Godot %s - pick a demo. F1 returns here from any demo, F3 toggles the debug overlay." % Engine.get_version_info().string
+	nodSubtitle.modulate = Color(1, 1, 1, 0.7)
+	nodRoot.add_child(nodSubtitle)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	var nodScroll := ScrollContainer.new()
+	nodScroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	nodScroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	nodRoot.add_child(nodScroll)
 
-	var columns := HBoxContainer.new()
-	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 24)
-	scroll.add_child(columns)
+	var nodColumns := HBoxContainer.new()
+	nodColumns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nodColumns.add_theme_constant_override("separation", 24)
+	nodScroll.add_child(nodColumns)
 
-	var by_category := {}
-	for demo in DemoRegistry.DEMOS:
-		if not by_category.has(demo.category):
-			var col := VBoxContainer.new()
-			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var header := Label.new()
-			header.text = demo.category
-			header.add_theme_font_size_override("font_size", 22)
-			header.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
-			col.add_child(header)
-			columns.add_child(col)
-			by_category[demo.category] = col
-		var button := Button.new()
-		button.text = demo.name
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.tooltip_text = demo.description
-		button.pressed.connect(SceneLoader.change_scene.bind(demo.path))
-		button.mouse_entered.connect(func() -> void: _description.text = demo.description)
-		button.focus_entered.connect(func() -> void: _description.text = demo.description)
-		(by_category[demo.category] as VBoxContainer).add_child(button)
+	var dicByCategory := {}
+	for dicDemo in DemoRegistry.DEMOS:
+		if not dicByCategory.has(dicDemo.category):
+			var nodCol := VBoxContainer.new()
+			nodCol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var nodHeader := Label.new()
+			nodHeader.text = dicDemo.category
+			nodHeader.add_theme_font_size_override("font_size", 22)
+			nodHeader.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+			nodCol.add_child(nodHeader)
+			nodColumns.add_child(nodCol)
+			dicByCategory[dicDemo.category] = nodCol
+		var nodButton := Button.new()
+		nodButton.text = dicDemo.name
+		nodButton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nodButton.tooltip_text = dicDemo.description
+		nodButton.pressed.connect(SceneLoader.change_scene.bind(dicDemo.path))
+		nodButton.mouse_entered.connect(func() -> void: _nodDescription.text = dicDemo.description)
+		nodButton.focus_entered.connect(func() -> void: _nodDescription.text = dicDemo.description)
+		(dicByCategory[dicDemo.category] as VBoxContainer).add_child(nodButton)
 
-	_description = Label.new()
-	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_description.custom_minimum_size.y = 48
-	_description.text = "Hover a demo to see what it shows. Every script is commented - read the code!"
-	root.add_child(_description)
+	_nodDescription = Label.new()
+	_nodDescription.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_nodDescription.custom_minimum_size.y = 48
+	_nodDescription.text = "Hover a demo to see what it shows. Every script is commented - read the code!"
+	nodRoot.add_child(_nodDescription)
 
-	var quit := Button.new()
-	quit.text = "Quit"
-	quit.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	quit.pressed.connect(get_tree().quit)
-	root.add_child(quit)
+	var nodQuit := Button.new()
+	nodQuit.text = "Quit"
+	nodQuit.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	nodQuit.pressed.connect(get_tree().quit)
+	nodRoot.add_child(nodQuit)
 
 	# Give keyboard/gamepad users a starting focus.
-	var first := columns.get_child(0).get_child(1) as Button
-	first.grab_focus.call_deferred()
+	var nodFirst := nodColumns.get_child(0).get_child(1) as Button
+	nodFirst.grab_focus.call_deferred()

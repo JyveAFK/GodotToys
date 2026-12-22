@@ -4,11 +4,11 @@ extends RefCounted
 ## whatever this emits. That split lets you test dialogue without a scene and
 ## reuse the runner for speech bubbles, a phone UI, etc.
 ##
-##   var runner := DialogueRunner.new()
-##   runner.line_shown.connect(...)       # speaker, text, choices
-##   runner.start("res://demos/dialogue/merchant.json")
-##   runner.advance()                     # for nodes without choices
-##   runner.choose(i)                     # pick one of the visible choices
+##   var objRunner := DialogueRunner.new()
+##   objRunner.line_shown.connect(...)       # speaker, text, choices
+##   objRunner.start("res://demos/dialogue/merchant.json")
+##   objRunner.advance()                     # for nodes without choices
+##   objRunner.choose(intIndex)              # pick one of the visible choices
 ##
 ## Conditions (all strings, so they live happily in JSON):
 ##   flag:x  !flag:x  gold>=10  gold<5  has_item:gem  !has_item:gem
@@ -17,134 +17,134 @@ extends RefCounted
 ##   set_flag:x  clear_flag:x  give_gold:5  take_gold:5
 ##   give_item:apple:2  take_item:gem:1  start_quest:id
 
-signal started(dialogue_id: StringName)
+signal started(strDialogueId: StringName)
 signal line_shown(speaker: String, text: String, choices: Array[String])
-signal finished(dialogue_id: StringName)
+signal finished(strDialogueId: StringName)
 
-var dialogue_id: StringName
-var is_running := false
-var _nodes: Dictionary = {}
-var _current: Dictionary = {}
-var _visible_choices: Array[Dictionary] = []
+var strDialogueId: StringName
+var bolIsRunning := false
+var _dicNodes: Dictionary = {}
+var _dicCurrent: Dictionary = {}
+var _dicVisibleChoiceArray: Array[Dictionary] = []
 
 
-func start(path: String) -> bool:
-	var text := FileAccess.get_file_as_string(path)
-	var data: Variant = JSON.parse_string(text)
-	if not data is Dictionary:
-		push_error("Dialogue: can't parse %s" % path)
+func start(strPath: String) -> bool:
+	var strText := FileAccess.get_file_as_string(strPath)
+	var objData: Variant = JSON.parse_string(strText)
+	if not objData is Dictionary:
+		push_error("Dialogue: can't parse %s" % strPath)
 		return false
-	_nodes = data.get("nodes", {})
-	dialogue_id = StringName(path.get_file().get_basename())
-	is_running = true
-	started.emit(dialogue_id)
-	EventBus.dialogue_started.emit(dialogue_id)
-	_go_to(_resolve_start(data.get("start", "")))
+	_dicNodes = objData.get("nodes", {})
+	strDialogueId = StringName(strPath.get_file().get_basename())
+	bolIsRunning = true
+	started.emit(strDialogueId)
+	EventBus.dialogue_started.emit(strDialogueId)
+	_go_to(_resolve_start(objData.get("start", "")))
 	return true
 
 
-func _resolve_start(start: Variant) -> String:
-	if start is String:
-		return start
-	for entry: Dictionary in start:
-		if check_condition(entry.get("condition", "")):
-			return entry["node"]
+func _resolve_start(objStart: Variant) -> String:
+	if objStart is String:
+		return objStart
+	for dicEntry: Dictionary in objStart:
+		if check_condition(dicEntry.get("condition", "")):
+			return dicEntry["node"]
 	return "end"
 
 
 ## Continue from a node that has no choices.
 func advance() -> void:
-	if not is_running or not _visible_choices.is_empty():
+	if not bolIsRunning or not _dicVisibleChoiceArray.is_empty():
 		return
-	_go_to(_current.get("next", "end"))
+	_go_to(_dicCurrent.get("next", "end"))
 
 
-func choose(index: int) -> void:
-	if not is_running or index < 0 or index >= _visible_choices.size():
+func choose(intIndex: int) -> void:
+	if not bolIsRunning or intIndex < 0 or intIndex >= _dicVisibleChoiceArray.size():
 		return
-	var choice := _visible_choices[index]
-	run_actions(choice.get("actions", []))
-	_go_to(choice.get("next", "end"))
+	var dicChoice := _dicVisibleChoiceArray[intIndex]
+	run_actions(dicChoice.get("actions", []))
+	_go_to(dicChoice.get("next", "end"))
 
 
 func stop() -> void:
-	if is_running:
-		is_running = false
-		finished.emit(dialogue_id)
-		EventBus.dialogue_finished.emit(dialogue_id)
+	if bolIsRunning:
+		bolIsRunning = false
+		finished.emit(strDialogueId)
+		EventBus.dialogue_finished.emit(strDialogueId)
 
 
-func _go_to(node_id: String) -> void:
-	if node_id == "end" or not _nodes.has(node_id):
-		if node_id != "end":
-			push_warning("Dialogue: missing node '%s'" % node_id)
+func _go_to(strNodeId: String) -> void:
+	if strNodeId == "end" or not _dicNodes.has(strNodeId):
+		if strNodeId != "end":
+			push_warning("Dialogue: missing node '%s'" % strNodeId)
 		stop()
 		return
-	_current = _nodes[node_id]
-	run_actions(_current.get("actions", []))
-	_visible_choices.clear()
-	var labels: Array[String] = []
-	for c: Dictionary in _current.get("choices", []):
-		if check_condition(c.get("condition", "")):
-			_visible_choices.append(c)
-			labels.append(format_text(c["text"]))
-	line_shown.emit(_current.get("speaker", ""), format_text(_current.get("text", "")), labels)
+	_dicCurrent = _dicNodes[strNodeId]
+	run_actions(_dicCurrent.get("actions", []))
+	_dicVisibleChoiceArray.clear()
+	var strLabelArray: Array[String] = []
+	for dicChoice: Dictionary in _dicCurrent.get("choices", []):
+		if check_condition(dicChoice.get("condition", "")):
+			_dicVisibleChoiceArray.append(dicChoice)
+			strLabelArray.append(format_text(dicChoice["text"]))
+	line_shown.emit(_dicCurrent.get("speaker", ""), format_text(_dicCurrent.get("text", "")), strLabelArray)
 
 
-func format_text(text: String) -> String:
+func format_text(strText: String) -> String:
 	# String.format replaces {key} with dictionary values.
-	return text.format({"player_name": GameState.player_name, "gold": GameState.gold})
+	return strText.format({"player_name": GameState.strPlayerName, "gold": GameState.intGold})
 
 
 # --- conditions & actions ----------------------------------------------------
 
-static func check_condition(condition: String) -> bool:
-	condition = condition.strip_edges()
-	if condition == "":
+static func check_condition(strCondition: String) -> bool:
+	strCondition = strCondition.strip_edges()
+	if strCondition == "":
 		return true
-	if condition.begins_with("!"):
-		return not check_condition(condition.substr(1))
-	for op in [">=", "<=", ">", "<", "=="]:
-		if op in condition:
-			var parts := condition.split(op)
-			var value := _get_number(parts[0].strip_edges())
-			var target := float(parts[1])
-			match op:
-				">=": return value >= target
-				"<=": return value <= target
-				">": return value > target
-				"<": return value < target
-				"==": return is_equal_approx(value, target)
-	var kv := condition.split(":")
-	var arg := kv[1] if kv.size() > 1 else ""
-	match kv[0]:
-		"flag": return GameState.has_flag(StringName(arg))
-		"has_item": return GameState.inventory.has(StringName(arg))
-		"quest_started": return QuestManager.get_status(StringName(arg)) != QuestManager.Status.INACTIVE
-		"quest_done": return QuestManager.get_status(StringName(arg)) == QuestManager.Status.COMPLETED
-	push_warning("Dialogue: unknown condition '%s'" % condition)
+	if strCondition.begins_with("!"):
+		return not check_condition(strCondition.substr(1))
+	for strOp: String in [">=", "<=", ">", "<", "=="]:
+		if strOp in strCondition:
+			var strPartArray := strCondition.split(strOp)
+			var fltValue := _get_number(strPartArray[0].strip_edges())
+			var fltTarget := float(strPartArray[1])
+			match strOp:
+				">=": return fltValue >= fltTarget
+				"<=": return fltValue <= fltTarget
+				">": return fltValue > fltTarget
+				"<": return fltValue < fltTarget
+				"==": return is_equal_approx(fltValue, fltTarget)
+	var strKvArray := strCondition.split(":")
+	var strArg := strKvArray[1] if strKvArray.size() > 1 else ""
+	match strKvArray[0]:
+		"flag": return GameState.has_flag(StringName(strArg))
+		"has_item": return GameState.objInventory.has(StringName(strArg))
+		"quest_started": return QuestManager.get_status(StringName(strArg)) != QuestManager.Status.INACTIVE
+		"quest_done": return QuestManager.get_status(StringName(strArg)) == QuestManager.Status.COMPLETED
+	push_warning("Dialogue: unknown condition '%s'" % strCondition)
 	return false
 
 
-static func _get_number(variable: String) -> float:
-	match variable:
-		"gold": return GameState.gold
-	push_warning("Dialogue: unknown variable '%s'" % variable)
+static func _get_number(strVariable: String) -> float:
+	match strVariable:
+		"gold": return GameState.intGold
+	push_warning("Dialogue: unknown variable '%s'" % strVariable)
 	return 0.0
 
 
-static func run_actions(actions: Array) -> void:
-	for action: String in actions:
-		var p := action.split(":")
-		match p[0]:
-			"set_flag": GameState.set_flag(StringName(p[1]), true)
-			"clear_flag": GameState.set_flag(StringName(p[1]), false)
-			"give_gold": GameState.gold += int(p[1])
-			"take_gold": GameState.gold -= int(p[1])
+static func run_actions(objActionArray: Array) -> void:
+	for strAction: String in objActionArray:
+		var strPartArray := strAction.split(":")
+		match strPartArray[0]:
+			"set_flag": GameState.set_flag(StringName(strPartArray[1]), true)
+			"clear_flag": GameState.set_flag(StringName(strPartArray[1]), false)
+			"give_gold": GameState.intGold += int(strPartArray[1])
+			"take_gold": GameState.intGold -= int(strPartArray[1])
 			"give_item":
-				var item := ItemDatabase.get_item(StringName(p[1]))
-				if item:
-					GameState.inventory.add_item(item, int(p[2]) if p.size() > 2 else 1)
-			"take_item": GameState.inventory.remove_item(StringName(p[1]), int(p[2]) if p.size() > 2 else 1)
-			"start_quest": QuestManager.start_quest(StringName(p[1]))
-			_: push_warning("Dialogue: unknown action '%s'" % action)
+				var resItem := ItemDatabase.get_item(StringName(strPartArray[1]))
+				if resItem:
+					GameState.objInventory.add_item(resItem, int(strPartArray[2]) if strPartArray.size() > 2 else 1)
+			"take_item": GameState.objInventory.remove_item(StringName(strPartArray[1]), int(strPartArray[2]) if strPartArray.size() > 2 else 1)
+			"start_quest": QuestManager.start_quest(StringName(strPartArray[1]))
+			_: push_warning("Dialogue: unknown action '%s'" % strAction)

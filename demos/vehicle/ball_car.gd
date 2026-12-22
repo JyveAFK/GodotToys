@@ -18,41 +18,41 @@ extends Node3D
 ##      ├─ EnterArea (Area3D)                <- easy target for the E prompt
 ##      └─ ChaseCamera (Camera3D)
 
-signal driver_entered(driver: Node)
-signal driver_exited(driver: Node)
+signal driver_entered(nodDriver: Node)
+signal driver_exited(nodDriver: Node)
 signal speed_changed(kmh: float)
 
-@export var acceleration := 22.0        ## m/s² pushed into the ball at full throttle
-@export var top_speed_kmh := 110.0
-@export var reverse_factor := 0.5
-@export var steering_deg_per_sec := 110.0
-@export var turn_stop_speed := 1.0      ## below this speed (m/s) the car can't turn
-@export var ground_align_speed := 10.0
-@export var body_lean_deg := 6.0        ## visual roll into corners
-@export var model_offset := Vector3(0, -1.0, 0)  ## model origin relative to ball centre
-@export var show_ball := false          ## debug: see the sphere doing the work
+@export var fltAcceleration := 22.0        ## m/s² pushed into the ball at full throttle
+@export var fltTopSpeedKmh := 110.0
+@export var fltReverseFactor := 0.5
+@export var fltSteeringDegPerSec := 110.0
+@export var fltTurnStopSpeed := 1.0      ## below this speed (m/s) the car can't turn
+@export var fltGroundAlignSpeed := 10.0
+@export var fltBodyLeanDeg := 6.0        ## visual roll into corners
+@export var vc3ModelOffset := Vector3(0, -1.0, 0)  ## model origin relative to ball centre
+@export var bolShowBall := false          ## debug: see the sphere doing the work
 
-var driver: Node = null
-var _entered_frame := -1
-var _steer := 0.0
-var _throttle := 0.0
-var _wheel_spin := 0.0
+var nodDriver: Node = null
+var _intEnteredFrame := -1
+var _fltSteer := 0.0
+var _fltThrottle := 0.0
+var _fltWheelSpin := 0.0
 
-@onready var ball: RigidBody3D = $Ball
-@onready var model: Node3D = $Model
-@onready var body: Node3D = $Model/Body
-@onready var camera: Camera3D = $Model/ChaseCamera
-@onready var _front_wheels: Array[Node3D] = [$Model/WheelFL, $Model/WheelFR]
-@onready var _all_wheels: Array[Node3D] = [$Model/WheelFL, $Model/WheelFR, $Model/WheelRL, $Model/WheelRR]
+@onready var nodBall: RigidBody3D = $Ball
+@onready var nodModel: Node3D = $Model
+@onready var nodBody: Node3D = $Model/Body
+@onready var nodCamera: Camera3D = $Model/ChaseCamera
+@onready var _nodFrontWheelArray: Array[Node3D] = [$Model/WheelFL, $Model/WheelFR]
+@onready var _nodAllWheelArray: Array[Node3D] = [$Model/WheelFL, $Model/WheelFR, $Model/WheelRL, $Model/WheelRR]
 
 
 func _ready() -> void:
 	add_to_group(&"interactable")
-	model.top_level = true  # we position it ourselves, in world space
-	model.global_transform = Transform3D(global_basis, ball.global_position + model_offset)
-	ball.top_level = true
-	$Ball/Debug.visible = show_ball
-	camera.velocity_body = ball
+	nodModel.top_level = true  # we position it ourselves, in world space
+	nodModel.global_transform = Transform3D(global_basis, nodBall.global_position + vc3ModelOffset)
+	nodBall.top_level = true
+	$Ball/Debug.visible = bolShowBall
+	nodCamera.nodVelocityBody = nodBall
 	# The player's interaction ray must not count the ball as "something to drive"
 	# from below; the EnterArea around the body is the target.
 
@@ -63,96 +63,96 @@ func get_interaction_prompt() -> String:
 	return "Drive (rolling-ball car)"
 
 
-func can_interact(_interactor: Node) -> bool:
-	return driver == null
+func can_interact(_nodInteractor: Node) -> bool:
+	return nodDriver == null
 
 
-func interact(interactor: Node) -> void:
-	driver = interactor
-	_entered_frame = Engine.get_process_frames()
-	camera.make_current()
-	driver_entered.emit(driver)
+func interact(nodInteractor: Node) -> void:
+	nodDriver = nodInteractor
+	_intEnteredFrame = Engine.get_process_frames()
+	nodCamera.make_current()
+	driver_entered.emit(nodDriver)
 
 
 func exit() -> void:
-	var old := driver
-	driver = null
-	driver_exited.emit(old)
+	var nodOld := nodDriver
+	nodDriver = null
+	driver_exited.emit(nodOld)
 
 
 func get_exit_position() -> Vector3:
-	return model.global_position + model.global_basis.x * 2.2 + Vector3.UP * 0.2
+	return nodModel.global_position + nodModel.global_basis.x * 2.2 + Vector3.UP * 0.2
 
 
 func get_exit_yaw() -> float:
-	return model.global_rotation.y  # model faces -Z, same as the player
+	return nodModel.global_rotation.y  # model faces -Z, same as the player
 
 
 # --- driving -------------------------------------------------------------
 
-func _unhandled_input(event: InputEvent) -> void:
-	if driver == null:
+func _unhandled_input(resEvent: InputEvent) -> void:
+	if nodDriver == null:
 		return
-	if event.is_action_pressed(&"interact") and Engine.get_process_frames() != _entered_frame:
+	if resEvent.is_action_pressed(&"interact") and Engine.get_process_frames() != _intEnteredFrame:
 		exit()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"reset"):
+	elif resEvent.is_action_pressed(&"reset"):
 		reset_upright()
 
 
-func _physics_process(delta: float) -> void:
-	_throttle = 0.0
-	var steer_input := 0.0
-	if driver:
-		_throttle = Input.get_action_strength(&"move_forward") - Input.get_action_strength(&"move_back") * reverse_factor
-		steer_input = Input.get_axis(&"move_right", &"move_left")
+func _physics_process(fltDelta: float) -> void:
+	_fltThrottle = 0.0
+	var fltSteerInput := 0.0
+	if nodDriver:
+		_fltThrottle = Input.get_action_strength(&"move_forward") - Input.get_action_strength(&"move_back") * fltReverseFactor
+		fltSteerInput = Input.get_axis(&"move_right", &"move_left")
 
 	# 1. Push the ball along the car's forward direction (ignore its vertical part
 	#    on slopes so hills don't launch it).
-	var forward := -model.global_basis.z
-	var limiter := 1.0 - clampf(ball.linear_velocity.length() * 3.6 / top_speed_kmh, 0.0, 1.0)
-	ball.apply_central_force(forward * _throttle * acceleration * limiter * ball.mass)
+	var vc3Forward := -nodModel.global_basis.z
+	var fltLimiter := 1.0 - clampf(nodBall.linear_velocity.length() * 3.6 / fltTopSpeedKmh, 0.0, 1.0)
+	nodBall.apply_central_force(vc3Forward * _fltThrottle * fltAcceleration * fltLimiter * nodBall.mass)
 
 	# 2. Keep the model on the ball.
-	model.global_position = ball.global_position + model_offset
+	nodModel.global_position = nodBall.global_position + vc3ModelOffset
 
 	# 3. Steering rotates the MODEL; the push direction follows next frame.
 	#    Turning depends on speed (and flips when reversing), like a real car.
-	var forward_speed := forward.dot(ball.linear_velocity)
-	_steer = move_toward(_steer, steer_input, delta * 5.0)
-	if absf(forward_speed) > turn_stop_speed:
-		var turn := deg_to_rad(steering_deg_per_sec) * _steer * delta * signf(forward_speed)
-		model.global_basis = Basis(model.global_basis.y, turn) * model.global_basis
+	var fltForwardSpeed := vc3Forward.dot(nodBall.linear_velocity)
+	_fltSteer = move_toward(_fltSteer, fltSteerInput, fltDelta * 5.0)
+	if absf(fltForwardSpeed) > fltTurnStopSpeed:
+		var fltTurn := deg_to_rad(fltSteeringDegPerSec) * _fltSteer * fltDelta * signf(fltForwardSpeed)
+		nodModel.global_basis = Basis(nodModel.global_basis.y, fltTurn) * nodModel.global_basis
 
 	# 4. Align to the ground under the ball.
-	var query := PhysicsRayQueryParameters3D.create(ball.global_position, ball.global_position + Vector3.DOWN * 2.0, Layers.WORLD, [ball.get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	var target_up: Vector3 = hit.normal if not hit.is_empty() else Vector3.UP
-	_align_up(target_up, delta)
+	var objQuery := PhysicsRayQueryParameters3D.create(nodBall.global_position, nodBall.global_position + Vector3.DOWN * 2.0, Layers.WORLD, [nodBall.get_rid()])
+	var dicHit := get_world_3d().direct_space_state.intersect_ray(objQuery)
+	var vc3TargetUp: Vector3 = dicHit.normal if not dicHit.is_empty() else Vector3.UP
+	_align_up(vc3TargetUp, fltDelta)
 
 	# 5. Cosmetics: lean, wheel spin, front wheel steer.
-	body.rotation.z = lerp_angle(body.rotation.z, deg_to_rad(body_lean_deg) * -_steer * clampf(forward_speed / 15.0, -1.0, 1.0), 1.0 - exp(-6.0 * delta))
-	_wheel_spin += forward_speed * delta / 0.38
-	for w in _all_wheels:
-		w.rotation.x = -_wheel_spin
-	for w in _front_wheels:
-		w.rotation.y = deg_to_rad(25.0) * _steer
-	speed_changed.emit(ball.linear_velocity.length() * 3.6)
+	nodBody.rotation.z = lerp_angle(nodBody.rotation.z, deg_to_rad(fltBodyLeanDeg) * -_fltSteer * clampf(fltForwardSpeed / 15.0, -1.0, 1.0), 1.0 - exp(-6.0 * fltDelta))
+	_fltWheelSpin += fltForwardSpeed * fltDelta / 0.38
+	for nodNode3D in _nodAllWheelArray:
+		nodNode3D.rotation.x = -_fltWheelSpin
+	for nodNode3D in _nodFrontWheelArray:
+		nodNode3D.rotation.y = deg_to_rad(25.0) * _fltSteer
+	speed_changed.emit(nodBall.linear_velocity.length() * 3.6)
 
 
-func _align_up(up: Vector3, delta: float) -> void:
-	var b := model.global_basis
-	var new_basis := b
-	new_basis.y = up
-	new_basis.x = -b.z.cross(up)
-	new_basis = new_basis.orthonormalized()
+func _align_up(vc3Up: Vector3, fltDelta: float) -> void:
+	var trnCurrent := nodModel.global_basis
+	var trnNewBasis := trnCurrent
+	trnNewBasis.y = vc3Up
+	trnNewBasis.x = -trnCurrent.z.cross(vc3Up)
+	trnNewBasis = trnNewBasis.orthonormalized()
 	# Interpolate rotations with quaternions (slerp) - lerping Basis directly skews it.
-	var q := b.get_rotation_quaternion().slerp(new_basis.get_rotation_quaternion(), 1.0 - exp(-ground_align_speed * delta))
-	model.global_basis = Basis(q)
+	var trnBlended := trnCurrent.get_rotation_quaternion().slerp(trnNewBasis.get_rotation_quaternion(), 1.0 - exp(-fltGroundAlignSpeed * fltDelta))
+	nodModel.global_basis = Basis(trnBlended)
 
 
 func reset_upright() -> void:
-	ball.linear_velocity = Vector3.ZERO
-	ball.angular_velocity = Vector3.ZERO
-	ball.global_position += Vector3.UP * 1.0
-	model.global_basis = Basis(Vector3.UP, model.global_rotation.y)
+	nodBall.linear_velocity = Vector3.ZERO
+	nodBall.angular_velocity = Vector3.ZERO
+	nodBall.global_position += Vector3.UP * 1.0
+	nodModel.global_basis = Basis(Vector3.UP, nodModel.global_rotation.y)

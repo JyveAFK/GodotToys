@@ -9,32 +9,32 @@ extends EditorScript
 
 
 func _run() -> void:
-	var scenes := _find_files("res://", "tscn")
-	print("[scene_report] found %d scenes" % scenes.size())
-	var total_nodes := 0
-	for i in scenes.size():
-		var path := scenes[i]
-		var pct := roundi(100.0 * (i + 1) / scenes.size())
-		var packed := load(path) as PackedScene
-		if packed == null:
-			printerr("[scene_report] (%d/%d %d%%) FAILED to load %s" % [i + 1, scenes.size(), pct, path])
+	var strSceneArray := _find_files("res://", "tscn")
+	print("[scene_report] found %d scenes" % strSceneArray.size())
+	var intTotalNodes := 0
+	for intIndex in strSceneArray.size():
+		var strPath := strSceneArray[intIndex]
+		var intPct := roundi(100.0 * (intIndex + 1) / strSceneArray.size())
+		var resPacked := load(strPath) as PackedScene
+		if resPacked == null:
+			printerr("[scene_report] (%d/%d %d%%) FAILED to load %s" % [intIndex + 1, strSceneArray.size(), intPct, strPath])
 			continue
-		var state := packed.get_state()
-		total_nodes += state.get_node_count()
-		print("[scene_report] (%d/%d %d%%) %s - %d nodes" % [i + 1, scenes.size(), pct, path, state.get_node_count()])
-	print("[scene_report] done: %d scenes, %d nodes total" % [scenes.size(), total_nodes])
+		var objState := resPacked.get_state()
+		intTotalNodes += objState.get_node_count()
+		print("[scene_report] (%d/%d %d%%) %s - %d nodes" % [intIndex + 1, strSceneArray.size(), intPct, strPath, objState.get_node_count()])
+	print("[scene_report] done: %d scenes, %d nodes total" % [strSceneArray.size(), intTotalNodes])
 
 
-func _find_files(dir_path: String, ext: String) -> Array[String]:
-	var out: Array[String] = []
-	var dir := DirAccess.open(dir_path)
-	if dir == null:
-		return out
-	for sub in dir.get_directories():
-		if sub.begins_with("."):
+func _find_files(strDirPath: String, strExt: String) -> Array[String]:
+	var strOutArray: Array[String] = []
+	var objDir := DirAccess.open(strDirPath)
+	if objDir == null:
+		return strOutArray
+	for strSub in objDir.get_directories():
+		if strSub.begins_with("."):
 			continue  # skip .godot and friends
-		out.append_array(_find_files(dir_path.path_join(sub), ext))
-	for f in dir.get_files():
-		if f.get_extension() == ext:
-			out.append(dir_path.path_join(f))
-	return out
+		strOutArray.append_array(_find_files(strDirPath.path_join(strSub), strExt))
+	for strFile in objDir.get_files():
+		if strFile.get_extension() == strExt:
+			strOutArray.append(strDirPath.path_join(strFile))
+	return strOutArray

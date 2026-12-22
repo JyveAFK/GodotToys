@@ -127,69 +127,69 @@ shape = SubResource("Shape_Bow")
 [node name="turret_fore" type="Marker3D" parent="Mounts"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 2.1, -5.2)
 script = ExtResource("1_mount")
-mount_id = &"turret_fore"
-categories = PackedStringArray("weapon")
-max_size = 2
+strMountId = &"turret_fore"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 2
 
 [node name="turret_mid" type="Marker3D" parent="Mounts"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 2.1, -1.6)
 script = ExtResource("1_mount")
-mount_id = &"turret_mid"
-categories = PackedStringArray("weapon", "utility")
-max_size = 1
+strMountId = &"turret_mid"
+strCategoryArray = PackedStringArray("weapon", "utility")
+intMaxSize = 1
 
 [node name="turret_aft" type="Marker3D" parent="Mounts"]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0, 2.1, 6.0)
 script = ExtResource("1_mount")
-mount_id = &"turret_aft"
-categories = PackedStringArray("weapon")
-max_size = 2
+strMountId = &"turret_aft"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 2
 
 [node name="port_gun_1" type="Marker3D" parent="Mounts"]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -1.8, 2.1, -3.2)
 script = ExtResource("1_mount")
-mount_id = &"port_gun_1"
-categories = PackedStringArray("weapon")
-max_size = 1
+strMountId = &"port_gun_1"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 1
 
 [node name="port_gun_2" type="Marker3D" parent="Mounts"]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -1.8, 2.1, 0.8)
 script = ExtResource("1_mount")
-mount_id = &"port_gun_2"
-categories = PackedStringArray("weapon")
-max_size = 1
+strMountId = &"port_gun_2"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 1
 
 [node name="starboard_gun_1" type="Marker3D" parent="Mounts"]
 transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 1.8, 2.1, -3.2)
 script = ExtResource("1_mount")
-mount_id = &"starboard_gun_1"
-categories = PackedStringArray("weapon")
-max_size = 1
+strMountId = &"starboard_gun_1"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 1
 
 [node name="starboard_gun_2" type="Marker3D" parent="Mounts"]
 transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 1.8, 2.1, 0.8)
 script = ExtResource("1_mount")
-mount_id = &"starboard_gun_2"
-categories = PackedStringArray("weapon")
-max_size = 1
+strMountId = &"starboard_gun_2"
+strCategoryArray = PackedStringArray("weapon")
+intMaxSize = 1
 
 [node name="bridge_top" type="Marker3D" parent="Mounts"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 4.45, 3.2)
 script = ExtResource("1_mount")
-mount_id = &"bridge_top"
-categories = PackedStringArray("utility")
-max_size = 1
+strMountId = &"bridge_top"
+strCategoryArray = PackedStringArray("utility")
+intMaxSize = 1
 
 [node name="engine_port" type="Marker3D" parent="Mounts"]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -1.3, 0.6, 8.0)
 script = ExtResource("1_mount")
-mount_id = &"engine_port"
-categories = PackedStringArray("engine")
-max_size = 2
+strMountId = &"engine_port"
+strCategoryArray = PackedStringArray("engine")
+intMaxSize = 2
 
 [node name="engine_starboard" type="Marker3D" parent="Mounts"]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 1.3, 0.6, 8.0)
 script = ExtResource("1_mount")
-mount_id = &"engine_starboard"
-categories = PackedStringArray("engine")
-max_size = 2
+strMountId = &"engine_starboard"
+strCategoryArray = PackedStringArray("engine")
+intMaxSize = 2

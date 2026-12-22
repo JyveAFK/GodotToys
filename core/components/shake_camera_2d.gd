@@ -7,30 +7,30 @@ extends Camera2D
 ## Trauma decays over time; shake strength is trauma^2 so small hits are subtle
 ## and big ones are violent. Noise gives smooth motion rather than jitter.
 
-@export var decay := 1.5           ## trauma lost per second
-@export var max_offset := Vector2(24, 16)
-@export var max_roll := 0.08       ## radians
-@export var noise_speed := 40.0
+@export var fltDecay := 1.5           ## trauma lost per second
+@export var vc2MaxOffset := Vector2(24, 16)
+@export var fltMaxRoll := 0.08       ## radians
+@export var fltNoiseSpeed := 40.0
 
-var trauma := 0.0
-var _noise := FastNoiseLite.new()
-var _time := 0.0
+var fltTrauma := 0.0
+var _resNoise := FastNoiseLite.new()
+var _fltTime := 0.0
 
 
 func _ready() -> void:
-	_noise.seed = randi()
-	_noise.frequency = 0.5
+	_resNoise.seed = randi()
+	_resNoise.frequency = 0.5
 
 
-func add_trauma(amount: float) -> void:
-	trauma = clampf(trauma + amount, 0.0, 1.0)
+func add_trauma(fltAmount: float) -> void:
+	fltTrauma = clampf(fltTrauma + fltAmount, 0.0, 1.0)
 
 
-func _process(delta: float) -> void:
-	_time += delta * noise_speed
-	trauma = maxf(trauma - decay * delta, 0.0)
-	var shake := trauma * trauma
+func _process(fltDelta: float) -> void:
+	_fltTime += fltDelta * fltNoiseSpeed
+	fltTrauma = maxf(fltTrauma - fltDecay * fltDelta, 0.0)
+	var fltShake := fltTrauma * fltTrauma
 	offset = Vector2(
-		max_offset.x * shake * _noise.get_noise_2d(_time, 0.0),
-		max_offset.y * shake * _noise.get_noise_2d(0.0, _time))
-	rotation = max_roll * shake * _noise.get_noise_2d(_time, _time)
+		vc2MaxOffset.x * fltShake * _resNoise.get_noise_2d(_fltTime, 0.0),
+		vc2MaxOffset.y * fltShake * _resNoise.get_noise_2d(0.0, _fltTime))
+	rotation = fltMaxRoll * fltShake * _resNoise.get_noise_2d(_fltTime, _fltTime)

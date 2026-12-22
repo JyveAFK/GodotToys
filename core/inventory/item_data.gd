@@ -12,27 +12,27 @@ extends Resource
 
 enum Type { MISC, WEAPON, CONSUMABLE, MATERIAL, CURRENCY }
 
-@export var id: StringName = &""
-@export var display_name := "New Item"
-@export_multiline var description := ""
-@export var type: Type = Type.MISC
-@export var icon: Texture2D  ## Optional. UI falls back to a coloured tile.
-@export var color := Color.GRAY  ## Tile colour when there's no icon.
-@export_range(1, 999) var max_stack := 1
-@export var value := 0  ## Sell price in gold.
+@export var strId: StringName = &""
+@export var strDisplayName := "New Item"
+@export_multiline var strDescription := ""
+@export var intType: Type = Type.MISC
+@export var resIcon: Texture2D  ## Optional. UI falls back to a coloured tile.
+@export var colColor := Color.GRAY  ## Tile colour when there's no icon.
+@export_range(1, 999) var intMaxStack := 1
+@export var intValue := 0  ## Sell price in gold.
 @export_group("Consumable")
-@export var heal_amount := 0.0
+@export var fltHealAmount := 0.0
 
 
 func is_stackable() -> bool:
-	return max_stack > 1
+	return intMaxStack > 1
 
 
 func get_tooltip() -> String:
-	var lines := [display_name, Type.keys()[type].capitalize()]
-	if description != "":
-		lines.append(description)
-	if heal_amount > 0.0:
-		lines.append("Heals %d" % heal_amount)
-	lines.append("Value: %d gold" % value)
-	return "\n".join(lines)
+	var objLineArray := [strDisplayName, Type.keys()[intType].capitalize()]
+	if strDescription != "":
+		objLineArray.append(strDescription)
+	if fltHealAmount > 0.0:
+		objLineArray.append("Heals %d" % fltHealAmount)
+	objLineArray.append("Value: %d gold" % intValue)
+	return "\n".join(objLineArray)

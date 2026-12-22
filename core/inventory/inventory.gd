@@ -6,214 +6,214 @@ extends RefCounted
 ## same inventory can be shown in a grid, a hotbar, a shop... and tested
 ## without any scene (see tests/run_tests.gd).
 ##
-##   var inv := Inventory.new(20)
-##   var leftover := inv.add_item(ItemDatabase.get_item(&"wood"), 15)
-##   inv.remove_item(&"wood", 5)
-##   inv.changed.connect(_refresh)
+##   var objInv := Inventory.new(20)
+##   var intLeftover := objInv.add_item(ItemDatabase.get_item(&"wood"), 15)
+##   objInv.remove_item(&"wood", 5)
+##   objInv.changed.connect(_refresh)
 
 signal changed  ## Any slot changed. UI listens to this and redraws.
 signal item_added(item: ItemData, amount: int)
 signal item_removed(item: ItemData, amount: int)
 
 ## Each slot is {} (empty) or {"item": ItemData, "amount": int}.
-var slots: Array[Dictionary] = []
+var dicSlotArray: Array[Dictionary] = []
 
 
-func _init(size := 20) -> void:
-	slots.resize(size)
-	for i in size:
-		slots[i] = {}
+func _init(intSize := 20) -> void:
+	dicSlotArray.resize(intSize)
+	for intIndex in intSize:
+		dicSlotArray[intIndex] = {}
 
 
 func size() -> int:
-	return slots.size()
+	return dicSlotArray.size()
 
 
-func is_slot_empty(index: int) -> bool:
-	return slots[index].is_empty()
+func is_slot_empty(intIndex: int) -> bool:
+	return dicSlotArray[intIndex].is_empty()
 
 
-func get_item_at(index: int) -> ItemData:
-	return slots[index].get("item")
+func get_item_at(intIndex: int) -> ItemData:
+	return dicSlotArray[intIndex].get("item")
 
 
-func get_amount_at(index: int) -> int:
-	return slots[index].get("amount", 0)
+func get_amount_at(intIndex: int) -> int:
+	return dicSlotArray[intIndex].get("amount", 0)
 
 
 ## Adds items, filling existing stacks first, then empty slots.
 ## Returns how many did NOT fit (0 = everything was added).
-func add_item(item: ItemData, amount := 1) -> int:
-	if item == null or amount <= 0:
-		return amount
-	var remaining := amount
+func add_item(resItem: ItemData, intAmount := 1) -> int:
+	if resItem == null or intAmount <= 0:
+		return intAmount
+	var intRemaining := intAmount
 	# 1. Top up existing stacks of the same item.
-	if item.is_stackable():
-		for slot in slots:
-			if remaining == 0:
+	if resItem.is_stackable():
+		for dicSlot in dicSlotArray:
+			if intRemaining == 0:
 				break
-			if not slot.is_empty() and slot.item == item and slot.amount < item.max_stack:
-				var add := mini(item.max_stack - slot.amount, remaining)
-				slot.amount += add
-				remaining -= add
+			if not dicSlot.is_empty() and dicSlot.item == resItem and dicSlot.amount < resItem.intMaxStack:
+				var intAdd := mini(resItem.intMaxStack - dicSlot.amount, intRemaining)
+				dicSlot.amount += intAdd
+				intRemaining -= intAdd
 	# 2. Use empty slots.
-	for i in slots.size():
-		if remaining == 0:
+	for intIndex in dicSlotArray.size():
+		if intRemaining == 0:
 			break
-		if slots[i].is_empty():
-			var add := mini(item.max_stack, remaining)
-			slots[i] = {"item": item, "amount": add}
-			remaining -= add
-	var added := amount - remaining
-	if added > 0:
-		item_added.emit(item, added)
+		if dicSlotArray[intIndex].is_empty():
+			var intAdd := mini(resItem.intMaxStack, intRemaining)
+			dicSlotArray[intIndex] = {"item": resItem, "amount": intAdd}
+			intRemaining -= intAdd
+	var intAdded := intAmount - intRemaining
+	if intAdded > 0:
+		item_added.emit(resItem, intAdded)
 		changed.emit()
-	return remaining
+	return intRemaining
 
 
-## Removes up to `amount` of an item by id. Returns how many were removed.
-func remove_item(item_id: StringName, amount := 1) -> int:
-	var removed := 0
+## Removes up to `intAmount` of an item by id. Returns how many were removed.
+func remove_item(strItemId: StringName, intAmount := 1) -> int:
+	var intRemoved := 0
 	# Remove from the last stacks first so the first slot stays "full".
-	for i in range(slots.size() - 1, -1, -1):
-		if removed == amount:
+	for intIndex in range(dicSlotArray.size() - 1, -1, -1):
+		if intRemoved == intAmount:
 			break
-		var slot := slots[i]
-		if slot.is_empty() or slot.item.id != item_id:
+		var dicSlot := dicSlotArray[intIndex]
+		if dicSlot.is_empty() or dicSlot.item.strId != strItemId:
 			continue
-		var take := mini(slot.amount, amount - removed)
-		slot.amount -= take
-		removed += take
-		var item: ItemData = slot.item
-		if slot.amount <= 0:
-			slots[i] = {}
-		if take > 0:
-			item_removed.emit(item, take)
-	if removed > 0:
+		var intTake := mini(dicSlot.amount, intAmount - intRemoved)
+		dicSlot.amount -= intTake
+		intRemoved += intTake
+		var resItem: ItemData = dicSlot.item
+		if dicSlot.amount <= 0:
+			dicSlotArray[intIndex] = {}
+		if intTake > 0:
+			item_removed.emit(resItem, intTake)
+	if intRemoved > 0:
 		changed.emit()
-	return removed
+	return intRemoved
 
 
-## Removes `amount` from a specific slot.
-func remove_at(index: int, amount := 1) -> void:
-	var slot := slots[index]
-	if slot.is_empty():
+## Removes `intAmount` from a specific slot.
+func remove_at(intIndex: int, intAmount := 1) -> void:
+	var dicSlot := dicSlotArray[intIndex]
+	if dicSlot.is_empty():
 		return
-	var item: ItemData = slot.item
-	var take := mini(amount, slot.amount)
-	slot.amount -= take
-	if slot.amount <= 0:
-		slots[index] = {}
-	item_removed.emit(item, take)
+	var resItem: ItemData = dicSlot.item
+	var intTake := mini(intAmount, dicSlot.amount)
+	dicSlot.amount -= intTake
+	if dicSlot.amount <= 0:
+		dicSlotArray[intIndex] = {}
+	item_removed.emit(resItem, intTake)
 	changed.emit()
 
 
 func first_empty_slot() -> int:
-	for i in slots.size():
-		if slots[i].is_empty():
-			return i
+	for intIndex in dicSlotArray.size():
+		if dicSlotArray[intIndex].is_empty():
+			return intIndex
 	return -1
 
 
-func count(item_id: StringName) -> int:
-	var total := 0
-	for slot in slots:
-		if not slot.is_empty() and slot.item.id == item_id:
-			total += slot.amount
-	return total
+func count(strItemId: StringName) -> int:
+	var intTotal := 0
+	for dicSlot in dicSlotArray:
+		if not dicSlot.is_empty() and dicSlot.item.strId == strItemId:
+			intTotal += dicSlot.amount
+	return intTotal
 
 
-func has(item_id: StringName, amount := 1) -> bool:
-	return count(item_id) >= amount
+func has(strItemId: StringName, intAmount := 1) -> bool:
+	return count(strItemId) >= intAmount
 
 
 ## Drag & drop logic: merge stacks of the same item, otherwise swap.
-func move(from: int, to: int) -> void:
-	if from == to or slots[from].is_empty():
+func move(intFrom: int, intTo: int) -> void:
+	if intFrom == intTo or dicSlotArray[intFrom].is_empty():
 		return
-	var a := slots[from]
-	var b := slots[to]
-	if not b.is_empty() and a.item == b.item and a.item.is_stackable():
-		var space: int = a.item.max_stack - b.amount
-		var moved := mini(space, a.amount)
-		b.amount += moved
-		a.amount -= moved
-		if a.amount <= 0:
-			slots[from] = {}
+	var dicFromSlot := dicSlotArray[intFrom]
+	var dicToSlot := dicSlotArray[intTo]
+	if not dicToSlot.is_empty() and dicFromSlot.item == dicToSlot.item and dicFromSlot.item.is_stackable():
+		var intSpace: int = dicFromSlot.item.intMaxStack - dicToSlot.amount
+		var intMoved := mini(intSpace, dicFromSlot.amount)
+		dicToSlot.amount += intMoved
+		dicFromSlot.amount -= intMoved
+		if dicFromSlot.amount <= 0:
+			dicSlotArray[intFrom] = {}
 	else:
-		slots[from] = b
-		slots[to] = a
+		dicSlotArray[intFrom] = dicToSlot
+		dicSlotArray[intTo] = dicFromSlot
 	changed.emit()
 
 
 ## Splits half a stack into the first empty slot. Returns the new slot or -1.
-func split(index: int) -> int:
-	var slot := slots[index]
-	if slot.is_empty() or slot.amount < 2:
+func split(intIndex: int) -> int:
+	var dicSlot := dicSlotArray[intIndex]
+	if dicSlot.is_empty() or dicSlot.amount < 2:
 		return -1
-	var empty := first_empty_slot()
-	if empty == -1:
+	var intEmpty := first_empty_slot()
+	if intEmpty == -1:
 		return -1
-	var half: int = slot.amount / 2
-	slot.amount -= half
-	slots[empty] = {"item": slot.item, "amount": half}
+	var intHalf: int = dicSlot.amount / 2
+	dicSlot.amount -= intHalf
+	dicSlotArray[intEmpty] = {"item": dicSlot.item, "amount": intHalf}
 	changed.emit()
-	return empty
+	return intEmpty
 
 
 ## Sorts by type, then name, and re-stacks.
 func sort() -> void:
-	var totals := {}  # ItemData -> amount
-	for slot in slots:
-		if not slot.is_empty():
-			totals[slot.item] = totals.get(slot.item, 0) + slot.amount
-	var items: Array = totals.keys()
-	items.sort_custom(func(a: ItemData, b: ItemData) -> bool:
-		if a.type != b.type:
-			return a.type < b.type
-		return a.display_name < b.display_name)
-	for i in slots.size():
-		slots[i] = {}
-	for item: ItemData in items:
-		_add_silent(item, totals[item])
+	var dicTotals := {}  # ItemData -> amount
+	for dicSlot in dicSlotArray:
+		if not dicSlot.is_empty():
+			dicTotals[dicSlot.item] = dicTotals.get(dicSlot.item, 0) + dicSlot.amount
+	var objItemArray: Array = dicTotals.keys()
+	objItemArray.sort_custom(func(resItemA: ItemData, resItemB: ItemData) -> bool:
+		if resItemA.intType != resItemB.intType:
+			return resItemA.intType < resItemB.intType
+		return resItemA.strDisplayName < resItemB.strDisplayName)
+	for intIndex in dicSlotArray.size():
+		dicSlotArray[intIndex] = {}
+	for resItem: ItemData in objItemArray:
+		_add_silent(resItem, dicTotals[resItem])
 	changed.emit()
 
 
-func _add_silent(item: ItemData, amount: int) -> void:
-	var remaining := amount
-	for i in slots.size():
-		if remaining == 0:
+func _add_silent(resItem: ItemData, intAmount: int) -> void:
+	var intRemaining := intAmount
+	for intIndex in dicSlotArray.size():
+		if intRemaining == 0:
 			return
-		if slots[i].is_empty():
-			var add := mini(item.max_stack, remaining)
-			slots[i] = {"item": item, "amount": add}
-			remaining -= add
+		if dicSlotArray[intIndex].is_empty():
+			var intAdd := mini(resItem.intMaxStack, intRemaining)
+			dicSlotArray[intIndex] = {"item": resItem, "amount": intAdd}
+			intRemaining -= intAdd
 
 
 func clear() -> void:
-	for i in slots.size():
-		slots[i] = {}
+	for intIndex in dicSlotArray.size():
+		dicSlotArray[intIndex] = {}
 	changed.emit()
 
 
 ## Save as ids + amounts (JSON-safe). Empty slots are kept so layout survives.
 func to_dict() -> Dictionary:
-	var arr := []
-	for slot in slots:
-		arr.append({} if slot.is_empty() else {"id": String(slot.item.id), "amount": slot.amount})
-	return {"size": slots.size(), "slots": arr}
+	var objArrArray := []
+	for dicSlot in dicSlotArray:
+		objArrArray.append({} if dicSlot.is_empty() else {"id": String(dicSlot.item.strId), "amount": dicSlot.amount})
+	return {"size": dicSlotArray.size(), "slots": objArrArray}
 
 
-func from_dict(d: Dictionary) -> void:
-	var saved: Array = d.get("slots", [])
-	slots.resize(int(d.get("size", slots.size())))
-	for i in slots.size():
-		slots[i] = {}
-		if i >= saved.size() or saved[i].is_empty():
+func from_dict(dicData: Dictionary) -> void:
+	var objSavedArray: Array = dicData.get("slots", [])
+	dicSlotArray.resize(int(dicData.get("size", dicSlotArray.size())))
+	for intIndex in dicSlotArray.size():
+		dicSlotArray[intIndex] = {}
+		if intIndex >= objSavedArray.size() or objSavedArray[intIndex].is_empty():
 			continue
-		var item := ItemDatabase.get_item(StringName(saved[i]["id"]))
-		if item == null:
-			push_warning("Inventory: unknown item id '%s' in save, skipped" % saved[i]["id"])
+		var resItem := ItemDatabase.get_item(StringName(objSavedArray[intIndex]["id"]))
+		if resItem == null:
+			push_warning("Inventory: unknown item id '%s' in save, skipped" % objSavedArray[intIndex]["id"])
 			continue
-		slots[i] = {"item": item, "amount": int(saved[i]["amount"])}
+		dicSlotArray[intIndex] = {"item": resItem, "amount": int(objSavedArray[intIndex]["amount"])}
 	changed.emit()

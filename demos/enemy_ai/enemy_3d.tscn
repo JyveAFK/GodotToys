@@ -55,7 +55,7 @@ path_max_distance = 3.0
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 100.0
+fltMaxHealth = 100.0
 
 [node name="StatusLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
@@ -65,9 +65,9 @@ font_size = 40
 outline_size = 10
 text = "Patrol"
 
-[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("nodInitialState")]
 script = ExtResource("3_sm")
-initial_state = NodePath("Patrol")
+nodInitialState = NodePath("Patrol")
 
 [node name="Patrol" type="Node" parent="StateMachine"]
 script = ExtResource("4_patrol")

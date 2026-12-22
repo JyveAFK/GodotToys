@@ -1,7 +1,7 @@
 class_name ItemDatabase
 ## Looks up ItemData resources by id. Scans a folder once, then caches.
 ##
-##   var potion := ItemDatabase.get_item(&"potion")
+##   var resPotion := ItemDatabase.get_item(&"potion")
 ##
 ## Save files store item *ids* (strings), never resources, and resolve them here
 ## on load. That keeps saves small and survives you editing the .tres files.
@@ -12,37 +12,37 @@ class_name ItemDatabase
 
 const ITEMS_DIR := "res://demos/inventory/items/"
 
-static var _items: Dictionary = {}  # StringName -> ItemData
+static var _dicItems: Dictionary = {}  # StringName -> ItemData
 
 
-static func get_item(id: StringName) -> ItemData:
+static func get_item(strId: StringName) -> ItemData:
 	_ensure_loaded()
-	return _items.get(id)
+	return _dicItems.get(strId)
 
 
 static func get_all() -> Array[ItemData]:
 	_ensure_loaded()
-	var out: Array[ItemData] = []
-	for item: ItemData in _items.values():
-		out.append(item)
-	return out
+	var resOutArray: Array[ItemData] = []
+	for resItem: ItemData in _dicItems.values():
+		resOutArray.append(resItem)
+	return resOutArray
 
 
 ## Adds an item created at runtime (no .tres needed).
-static func register(item: ItemData) -> void:
+static func register(resItem: ItemData) -> void:
 	_ensure_loaded()
-	_items[item.id] = item
+	_dicItems[resItem.strId] = resItem
 
 
 static func _ensure_loaded() -> void:
-	if not _items.is_empty():
+	if not _dicItems.is_empty():
 		return
-	for file in ResourceLoader.list_directory(ITEMS_DIR):
-		if not (file.ends_with(".tres") or file.ends_with(".res")):
+	for strFile in ResourceLoader.list_directory(ITEMS_DIR):
+		if not (strFile.ends_with(".tres") or strFile.ends_with(".res")):
 			continue
-		var res := load(ITEMS_DIR + file)
-		if res is ItemData:
-			var item := res as ItemData
-			if _items.has(item.id):
-				push_warning("Duplicate item id '%s' in %s" % [item.id, file])
-			_items[item.id] = item
+		var resRes := load(ITEMS_DIR + strFile)
+		if resRes is ItemData:
+			var resItem := resRes as ItemData
+			if _dicItems.has(resItem.strId):
+				push_warning("Duplicate item id '%s' in %s" % [resItem.strId, strFile])
+			_dicItems[resItem.strId] = resItem

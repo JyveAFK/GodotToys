@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_item")
-id = &"apple"
-display_name = "Apple"
-description = "Crunchy. Heals a little."
-type = 2
-color = Color(0.4, 0.8, 0.25, 1)
-max_stack = 20
-value = 3
-heal_amount = 5.0
+strId = &"apple"
+strDisplayName = "Apple"
+strDescription = "Crunchy. Heals a little."
+intType = 2
+colColor = Color(0.4, 0.8, 0.25, 1)
+intMaxStack = 20
+intValue = 3
+fltHealAmount = 5.0

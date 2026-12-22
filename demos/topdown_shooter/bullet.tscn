@@ -9,7 +9,7 @@ radius = 5.0
 collision_layer = 16
 collision_mask = 1
 script = ExtResource("1_bullet")
-damage = 25.0
+fltDamage = 25.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_bullet")

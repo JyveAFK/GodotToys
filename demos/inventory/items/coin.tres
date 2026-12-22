@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_item")
-id = &"coin"
-display_name = "Gold Coin"
-description = "Shiny. Adds to your gold when used."
-type = 4
-color = Color(1, 0.82, 0.2, 1)
-max_stack = 99
-value = 1
-heal_amount = 0.0
+strId = &"coin"
+strDisplayName = "Gold Coin"
+strDescription = "Shiny. Adds to your gold when used."
+intType = 4
+colColor = Color(1, 0.82, 0.2, 1)
+intMaxStack = 99
+intValue = 1
+fltHealAmount = 0.0

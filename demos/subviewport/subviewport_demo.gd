@@ -21,14 +21,14 @@ extends Node3D
 ## Cost: each SubViewport renders every frame with UPDATE_ALWAYS. Use
 ## UPDATE_WHEN_VISIBLE / UPDATE_ONCE, or a smaller size, when you can.
 
-@onready var tv_viewport: SubViewport = $TVViewport
-@onready var hud_viewport: SubViewport = $HUDViewport
+@onready var nodTvViewport: SubViewport = $TVViewport
+@onready var nodHudViewport: SubViewport = $HUDViewport
 
-var _panel: MeshInstance3D
-var _panel_size := Vector2(2.4, 1.5)  ## metres; same aspect as the 512x320 viewport
-var _pivot := Node3D.new()
-var _cam := Camera3D.new()
-var _hovering_panel := false
+var _nodPanel: MeshInstance3D
+var _vc2PanelSize := Vector2(2.4, 1.5)  ## metres; same aspect as the 512x320 viewport
+var _nodPivot := Node3D.new()
+var _nodCam := Camera3D.new()
+var _bolHoveringPanel := false
 
 
 func _ready() -> void:
@@ -37,102 +37,102 @@ func _ready() -> void:
 	_build_tv(Vector3(-2.2, 0, -2))
 	_build_panel(Vector3(2.2, 0, -1.2))
 	_build_pip()
-	_pivot.position = Vector3(0, 1.6, -1.5)
-	_pivot.rotation_degrees = Vector3(-10, 0, 0)
-	add_child(_pivot)
-	_cam.position.z = 6.5
-	_pivot.add_child(_cam)
-	_cam.make_current()  # the diorama's camera is current only in ITS viewport
+	_nodPivot.position = Vector3(0, 1.6, -1.5)
+	_nodPivot.rotation_degrees = Vector3(-10, 0, 0)
+	add_child(_nodPivot)
+	_nodCam.position.z = 6.5
+	_nodPivot.add_child(_nodCam)
+	_nodCam.make_current()  # the diorama's camera is current only in ITS viewport
 	DemoOverlay.set_help("Left: TV showing another 3D scene.  Right: HUD scene on a 3D panel - click its buttons!\nRMB drag: orbit  Wheel: zoom.  Top right: the same TV texture in 2D (picture-in-picture).")
 
 
-func _build_tv(pos: Vector3) -> void:
-	LevelBuilder.add_box(self, pos + Vector3(0, 0.4, 0), Vector3(1.6, 0.8, 0.6), Color(0.25, 0.2, 0.18))
-	LevelBuilder.add_box(self, pos + Vector3(0, 1.85, -0.05), Vector3(3.4, 2.0, 0.12), Color(0.08, 0.08, 0.09))
-	var screen := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(3.2, 1.8)  # 16:9, matches the 640x360 viewport
-	screen.mesh = quad
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = tv_viewport.get_texture()
+func _build_tv(vc3Pos: Vector3) -> void:
+	LevelBuilder.add_box(self, vc3Pos + Vector3(0, 0.4, 0), Vector3(1.6, 0.8, 0.6), Color(0.25, 0.2, 0.18))
+	LevelBuilder.add_box(self, vc3Pos + Vector3(0, 1.85, -0.05), Vector3(3.4, 2.0, 0.12), Color(0.08, 0.08, 0.09))
+	var nodScreen := MeshInstance3D.new()
+	var resQuad := QuadMesh.new()
+	resQuad.size = Vector2(3.2, 1.8)  # 16:9, matches the 640x360 viewport
+	nodScreen.mesh = resQuad
+	var resMat := StandardMaterial3D.new()
+	resMat.albedo_texture = nodTvViewport.get_texture()
 	# Unshaded: a screen emits its own light, scene lighting shouldn't darken it.
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	screen.material_override = mat
-	screen.position = pos + Vector3(0, 1.85, 0.02)
-	add_child(screen)
+	resMat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	nodScreen.material_override = resMat
+	nodScreen.position = vc3Pos + Vector3(0, 1.85, 0.02)
+	add_child(nodScreen)
 
 
-func _build_panel(pos: Vector3) -> void:
-	LevelBuilder.add_box(self, pos + Vector3(0, 0.5, 0), Vector3(2.8, 1.0, 1.2), Color(0.3, 0.32, 0.36))
-	_panel = MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = _panel_size
-	_panel.mesh = quad
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = hud_viewport.get_texture()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # the HUD has rounded, see-through corners
-	_panel.material_override = mat
-	_panel.position = pos + Vector3(0, 1.75, 0)
-	_panel.rotation_degrees.x = -25.0  # tilted like a console
-	add_child(_panel)
+func _build_panel(vc3Pos: Vector3) -> void:
+	LevelBuilder.add_box(self, vc3Pos + Vector3(0, 0.5, 0), Vector3(2.8, 1.0, 1.2), Color(0.3, 0.32, 0.36))
+	_nodPanel = MeshInstance3D.new()
+	var resQuad := QuadMesh.new()
+	resQuad.size = _vc2PanelSize
+	_nodPanel.mesh = resQuad
+	var resMat := StandardMaterial3D.new()
+	resMat.albedo_texture = nodHudViewport.get_texture()
+	resMat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	resMat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # the HUD has rounded, see-through corners
+	_nodPanel.material_override = resMat
+	_nodPanel.position = vc3Pos + Vector3(0, 1.75, 0)
+	_nodPanel.rotation_degrees.x = -25.0  # tilted like a console
+	add_child(_nodPanel)
 	# A thin collider so mouse rays can find the panel.
-	var body := StaticBody3D.new()
-	body.collision_layer = Layers.INTERACTABLE
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(_panel_size.x, _panel_size.y, 0.02)
-	var cs := CollisionShape3D.new()
-	cs.shape = shape
-	body.add_child(cs)
-	_panel.add_child(body)
+	var nodBody := StaticBody3D.new()
+	nodBody.collision_layer = Layers.INTERACTABLE
+	var resShape := BoxShape3D.new()
+	resShape.size = Vector3(_vc2PanelSize.x, _vc2PanelSize.y, 0.02)
+	var nodCollisionShape3D := CollisionShape3D.new()
+	nodCollisionShape3D.shape = resShape
+	nodBody.add_child(nodCollisionShape3D)
+	_nodPanel.add_child(nodBody)
 
 
 func _build_pip() -> void:
-	var ui := CanvasLayer.new()
-	add_child(ui)
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	frame.position = Vector2(-340, 70)
-	var rect := TextureRect.new()
-	rect.texture = tv_viewport.get_texture()
-	rect.custom_minimum_size = Vector2(320, 180)
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(rect)
-	ui.add_child(frame)
+	var nodUi := CanvasLayer.new()
+	add_child(nodUi)
+	var nodFrame := PanelContainer.new()
+	nodFrame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	nodFrame.position = Vector2(-340, 70)
+	var nodRect := TextureRect.new()
+	nodRect.texture = nodTvViewport.get_texture()
+	nodRect.custom_minimum_size = Vector2(320, 180)
+	nodRect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	nodRect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nodFrame.add_child(nodRect)
+	nodUi.add_child(nodFrame)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		var r := (event as InputEventMouseMotion).relative
-		_pivot.rotation.y -= r.x * 0.005
-		_pivot.rotation.x = clampf(_pivot.rotation.x - r.y * 0.005, -1.2, 0.4)
+func _unhandled_input(resEvent: InputEvent) -> void:
+	if resEvent is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		var vc2Relative := (resEvent as InputEventMouseMotion).relative
+		_nodPivot.rotation.y -= vc2Relative.x * 0.005
+		_nodPivot.rotation.x = clampf(_nodPivot.rotation.x - vc2Relative.y * 0.005, -1.2, 0.4)
 		return
-	if event is InputEventMouseButton and event.pressed and not _hovering_panel:
-		var b := (event as InputEventMouseButton).button_index
-		if b == MOUSE_BUTTON_WHEEL_UP:
-			_cam.position.z = maxf(_cam.position.z - 0.5, 2.0)
-		elif b == MOUSE_BUTTON_WHEEL_DOWN:
-			_cam.position.z = minf(_cam.position.z + 0.5, 20.0)
-	if event is InputEventMouse:
-		_forward_mouse(event as InputEventMouse)
+	if resEvent is InputEventMouseButton and resEvent.pressed and not _bolHoveringPanel:
+		var intMouseButton := (resEvent as InputEventMouseButton).button_index
+		if intMouseButton == MOUSE_BUTTON_WHEEL_UP:
+			_nodCam.position.z = maxf(_nodCam.position.z - 0.5, 2.0)
+		elif intMouseButton == MOUSE_BUTTON_WHEEL_DOWN:
+			_nodCam.position.z = minf(_nodCam.position.z + 0.5, 20.0)
+	if resEvent is InputEventMouse:
+		_forward_mouse(resEvent as InputEventMouse)
 
 
 ## Mouse on screen -> ray into the 3D world -> hit point on the panel ->
 ## panel-local position -> UV (0..1) -> pixel in the HUD viewport -> push_input.
-func _forward_mouse(event: InputEventMouse) -> void:
-	var from := _cam.project_ray_origin(event.position)
-	var to := from + _cam.project_ray_normal(event.position) * 100.0
-	var query := PhysicsRayQueryParameters3D.create(from, to, Layers.INTERACTABLE)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	_hovering_panel = not hit.is_empty()
-	if hit.is_empty():
+func _forward_mouse(resEvent: InputEventMouse) -> void:
+	var vc3From := _nodCam.project_ray_origin(resEvent.position)
+	var vc3To := vc3From + _nodCam.project_ray_normal(resEvent.position) * 100.0
+	var objQuery := PhysicsRayQueryParameters3D.create(vc3From, vc3To, Layers.INTERACTABLE)
+	var dicHit := get_world_3d().direct_space_state.intersect_ray(objQuery)
+	_bolHoveringPanel = not dicHit.is_empty()
+	if dicHit.is_empty():
 		return
-	var local := _panel.to_local(hit.position)  # QuadMesh: x right, y up, centred
-	var uv := Vector2(local.x / _panel_size.x + 0.5, 0.5 - local.y / _panel_size.y)
-	var pixel := uv * Vector2(hud_viewport.size)
-	var forwarded := event.duplicate() as InputEventMouse
-	forwarded.position = pixel
-	forwarded.global_position = pixel
-	hud_viewport.push_input(forwarded)
+	var vc3Local := _nodPanel.to_local(dicHit.position)  # QuadMesh: x right, y up, centred
+	var vc2Uv := Vector2(vc3Local.x / _vc2PanelSize.x + 0.5, 0.5 - vc3Local.y / _vc2PanelSize.y)
+	var vc2Pixel := vc2Uv * Vector2(nodHudViewport.size)
+	var resForwarded := resEvent.duplicate() as InputEventMouse
+	resForwarded.position = vc2Pixel
+	resForwarded.global_position = vc2Pixel
+	nodHudViewport.push_input(resForwarded)
 	get_viewport().set_input_as_handled()

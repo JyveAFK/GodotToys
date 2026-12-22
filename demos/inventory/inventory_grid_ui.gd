@@ -5,20 +5,20 @@ extends GridContainer
 
 signal use_requested(index: int)
 
-var inventory: Inventory:
-	set(value):
-		if inventory and inventory.changed.is_connected(_refresh):
-			inventory.changed.disconnect(_refresh)
-		inventory = value
+var objInventory: Inventory:
+	set(objValue):
+		if objInventory and objInventory.changed.is_connected(_refresh):
+			objInventory.changed.disconnect(_refresh)
+		objInventory = objValue
 		if is_node_ready():
 			_rebuild()
 
-var _slots: Array[InventorySlotUI] = []
+var _nodSlotArray: Array[InventorySlotUI] = []
 
 
-func _init(inv: Inventory = null, cols := 6) -> void:
-	inventory = inv
-	columns = cols
+func _init(objInv: Inventory = null, intCols := 6) -> void:
+	objInventory = objInv
+	columns = intCols
 
 
 func _ready() -> void:
@@ -28,19 +28,19 @@ func _ready() -> void:
 
 
 func _rebuild() -> void:
-	for s in _slots:
-		s.queue_free()
-	_slots.clear()
-	if inventory == null:
+	for nodInventorySlotUI in _nodSlotArray:
+		nodInventorySlotUI.queue_free()
+	_nodSlotArray.clear()
+	if objInventory == null:
 		return
-	for i in inventory.size():
-		var slot := InventorySlotUI.new(inventory, i)
-		slot.use_requested.connect(use_requested.emit)
-		add_child(slot)
-		_slots.append(slot)
-	inventory.changed.connect(_refresh)
+	for intIndex in objInventory.size():
+		var nodSlot := InventorySlotUI.new(objInventory, intIndex)
+		nodSlot.use_requested.connect(use_requested.emit)
+		add_child(nodSlot)
+		_nodSlotArray.append(nodSlot)
+	objInventory.changed.connect(_refresh)
 
 
 func _refresh() -> void:
-	for s in _slots:
-		s.refresh()
+	for nodInventorySlotUI in _nodSlotArray:
+		nodInventorySlotUI.refresh()

@@ -6,16 +6,16 @@ extends PanelContainer
 ## (or visible_characters) with a Tween. Pressing accept while typing skips
 ## to the end; pressing again advances. Choices become buttons.
 
-@export var characters_per_second := 45.0
+@export var fltCharactersPerSecond := 45.0
 
-var runner: DialogueRunner
+var objRunner: DialogueRunner
 
-var _speaker := Label.new()
-var _text := RichTextLabel.new()
-var _choices := VBoxContainer.new()
-var _hint := Label.new()
-var _tween: Tween
-var _has_choices := false
+var _nodSpeaker := Label.new()
+var _nodText := RichTextLabel.new()
+var _nodChoices := VBoxContainer.new()
+var _nodHint := Label.new()
+var _objTween: Tween
+var _bolHasChoices := false
 
 
 func _ready() -> void:
@@ -25,86 +25,86 @@ func _ready() -> void:
 	offset_left = 40
 	offset_right = -40
 	offset_bottom = -20
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.07, 0.1, 0.92)
-	style.set_border_width_all(2)
-	style.border_color = Color(0.5, 0.6, 0.8)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(16)
-	add_theme_stylebox_override("panel", style)
-	var v := VBoxContainer.new()
-	add_child(v)
-	_speaker.add_theme_font_size_override("font_size", 20)
-	_speaker.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
-	v.add_child(_speaker)
-	_text.bbcode_enabled = true
-	_text.fit_content = true
-	_text.add_theme_font_size_override("normal_font_size", 18)
-	v.add_child(_text)
-	v.add_child(_choices)
-	_hint.text = "[Space / Enter / click] continue"
-	_hint.modulate.a = 0.5
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_child(_hint)
+	var resStyle := StyleBoxFlat.new()
+	resStyle.bg_color = Color(0.06, 0.07, 0.1, 0.92)
+	resStyle.set_border_width_all(2)
+	resStyle.border_color = Color(0.5, 0.6, 0.8)
+	resStyle.set_corner_radius_all(6)
+	resStyle.set_content_margin_all(16)
+	add_theme_stylebox_override("panel", resStyle)
+	var nodVBoxContainer := VBoxContainer.new()
+	add_child(nodVBoxContainer)
+	_nodSpeaker.add_theme_font_size_override("font_size", 20)
+	_nodSpeaker.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	nodVBoxContainer.add_child(_nodSpeaker)
+	_nodText.bbcode_enabled = true
+	_nodText.fit_content = true
+	_nodText.add_theme_font_size_override("normal_font_size", 18)
+	nodVBoxContainer.add_child(_nodText)
+	nodVBoxContainer.add_child(_nodChoices)
+	_nodHint.text = "[Space / Enter / click] continue"
+	_nodHint.modulate.a = 0.5
+	_nodHint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	nodVBoxContainer.add_child(_nodHint)
 
 
-func bind(r: DialogueRunner) -> void:
-	runner = r
-	runner.line_shown.connect(_show_line)
-	runner.started.connect(func(_id: StringName) -> void: visible = true)
-	runner.finished.connect(func(_id: StringName) -> void: visible = false)
+func bind(objDialogueRunner: DialogueRunner) -> void:
+	objRunner = objDialogueRunner
+	objRunner.line_shown.connect(_show_line)
+	objRunner.started.connect(func(_strId: StringName) -> void: visible = true)
+	objRunner.finished.connect(func(_strId: StringName) -> void: visible = false)
 
 
-func _show_line(speaker: String, text: String, choices: Array[String]) -> void:
-	_speaker.text = speaker
-	_text.text = text
-	_text.visible_ratio = 0.0
-	for c in _choices.get_children():
-		c.queue_free()
-	_has_choices = not choices.is_empty()
-	_choices.visible = false
-	_hint.visible = false
-	for i in choices.size():
-		var b := Button.new()
-		b.text = "%d. %s" % [i + 1, choices[i]]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(runner.choose.bind(i))
-		_choices.add_child(b)
-	if _tween:
-		_tween.kill()
-	var duration := text.length() / characters_per_second
-	_tween = create_tween()
-	_tween.tween_property(_text, "visible_ratio", 1.0, duration)
-	_tween.tween_callback(_on_typed)
+func _show_line(strSpeaker: String, strText: String, strChoiceArray: Array[String]) -> void:
+	_nodSpeaker.text = strSpeaker
+	_nodText.text = strText
+	_nodText.visible_ratio = 0.0
+	for nodNode in _nodChoices.get_children():
+		nodNode.queue_free()
+	_bolHasChoices = not strChoiceArray.is_empty()
+	_nodChoices.visible = false
+	_nodHint.visible = false
+	for intIndex in strChoiceArray.size():
+		var nodButton := Button.new()
+		nodButton.text = "%d. %s" % [intIndex + 1, strChoiceArray[intIndex]]
+		nodButton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nodButton.pressed.connect(objRunner.choose.bind(intIndex))
+		_nodChoices.add_child(nodButton)
+	if _objTween:
+		_objTween.kill()
+	var fltDuration := strText.length() / fltCharactersPerSecond
+	_objTween = create_tween()
+	_objTween.tween_property(_nodText, "visible_ratio", 1.0, fltDuration)
+	_objTween.tween_callback(_on_typed)
 
 
 func _on_typed() -> void:
-	_choices.visible = _has_choices
-	_hint.visible = not _has_choices
-	if _has_choices:
-		(_choices.get_child(0) as Button).grab_focus()
+	_nodChoices.visible = _bolHasChoices
+	_nodHint.visible = not _bolHasChoices
+	if _bolHasChoices:
+		(_nodChoices.get_child(0) as Button).grab_focus()
 
 
 func is_typing() -> bool:
-	return _tween != null and _tween.is_running()
+	return _objTween != null and _objTween.is_running()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _unhandled_input(resEvent: InputEvent) -> void:
 	if not visible:
 		return
-	var accept: bool = event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"jump") \
-		or (event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
-	if accept:
+	var bolAccept: bool = resEvent.is_action_pressed(&"ui_accept") or resEvent.is_action_pressed(&"jump") \
+		or (resEvent is InputEventMouseButton and resEvent.pressed and (resEvent as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
+	if bolAccept:
 		get_viewport().set_input_as_handled()
 		if is_typing():
-			_tween.kill()
-			_text.visible_ratio = 1.0
+			_objTween.kill()
+			_nodText.visible_ratio = 1.0
 			_on_typed()
-		elif not _has_choices:
-			runner.advance()
+		elif not _bolHasChoices:
+			objRunner.advance()
 	# Number keys pick choices.
-	elif event is InputEventKey and event.pressed and _has_choices and not is_typing():
-		var n := (event as InputEventKey).keycode - KEY_1
-		if n >= 0 and n < _choices.get_child_count():
+	elif resEvent is InputEventKey and resEvent.pressed and _bolHasChoices and not is_typing():
+		var intKey := (resEvent as InputEventKey).keycode - KEY_1
+		if intKey >= 0 and intKey < _nodChoices.get_child_count():
 			get_viewport().set_input_as_handled()
-			runner.choose(n)
+			objRunner.choose(intKey)
