@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demos/ship_builder/mount_point.gd" id="1_mount"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Hull"]
+albedo_color = Color(0.42, 0.45, 0.5, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Hull"]
+material = SubResource("Mat_Hull")
+size = Vector3(5, 2, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_Hull"]
+size = Vector3(5, 2, 16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Deck"]
+albedo_color = Color(0.3, 0.3, 0.32, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Deck"]
+material = SubResource("Mat_Deck")
+size = Vector3(4.6, 0.1, 15.6)
+
+[sub_resource type="BoxShape3D" id="Shape_Deck"]
+size = Vector3(4.6, 0.1, 15.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bridge"]
+albedo_color = Color(0.55, 0.58, 0.62, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Bridge"]
+material = SubResource("Mat_Bridge")
+size = Vector3(3, 2.4, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Bridge"]
+size = Vector3(3, 2.4, 3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_BridgeWindows"]
+albedo_color = Color(0.15, 0.25, 0.35, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_BridgeWindows"]
+material = SubResource("Mat_BridgeWindows")
+size = Vector3(3.05, 0.4, 3.05)
+
+[sub_resource type="BoxShape3D" id="Shape_BridgeWindows"]
+size = Vector3(3.05, 0.4, 3.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Stern"]
+albedo_color = Color(0.38, 0.4, 0.45, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_Stern"]
+material = SubResource("Mat_Stern")
+size = Vector3(5, 2.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Stern"]
+size = Vector3(5, 2.6, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bow"]
+albedo_color = Color(0.42, 0.45, 0.5, 1)
+roughness = 0.6
+
+[sub_resource type="PrismMesh" id="Mesh_Bow"]
+material = SubResource("Mat_Bow")
+size = Vector3(5, 3, 2)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_Bow"]
+points = PackedVector3Array(-2.5, -1.5, -1, 2.5, -1.5, -1, -2.5, -1.5, 1, 2.5, -1.5, 1, 0, 1.5, -1, 0, 1.5, 1)
+
+[node name="Ship" type="Node3D"]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Hull" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("Mesh_Hull")
+
+[node name="HullShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Shape_Hull")
+
+[node name="Deck" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("Mesh_Deck")
+
+[node name="DeckShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+shape = SubResource("Shape_Deck")
+
+[node name="Bridge" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 3.2)
+mesh = SubResource("Mesh_Bridge")
+
+[node name="BridgeShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 3.2)
+shape = SubResource("Shape_Bridge")
+
+[node name="BridgeWindows" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 3.2)
+mesh = SubResource("Mesh_BridgeWindows")
+
+[node name="BridgeWindowsShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 3.2)
+shape = SubResource("Shape_BridgeWindows")
+
+[node name="Stern" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 7.25)
+mesh = SubResource("Mesh_Stern")
+
+[node name="SternShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 7.25)
+shape = SubResource("Shape_Stern")
+
+[node name="Bow" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1, -9.5)
+mesh = SubResource("Mesh_Bow")
+
+[node name="BowShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1, -9.5)
+shape = SubResource("Shape_Bow")
+
+[node name="Mounts" type="Node3D" parent="."]
+
+[node name="turret_fore" type="Marker3D" parent="Mounts"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 2.1, -5.2)
+script = ExtResource("1_mount")
+mount_id = &"turret_fore"
+categories = PackedStringArray("weapon")
+max_size = 2
+
+[node name="turret_mid" type="Marker3D" parent="Mounts"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 2.1, -1.6)
+script = ExtResource("1_mount")
+mount_id = &"turret_mid"
+categories = PackedStringArray("weapon", "utility")
+max_size = 1
+
+[node name="turret_aft" type="Marker3D" parent="Mounts"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0, 2.1, 6.0)
+script = ExtResource("1_mount")
+mount_id = &"turret_aft"
+categories = PackedStringArray("weapon")
+max_size = 2
+
+[node name="port_gun_1" type="Marker3D" parent="Mounts"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -1.8, 2.1, -3.2)
+script = ExtResource("1_mount")
+mount_id = &"port_gun_1"
+categories = PackedStringArray("weapon")
+max_size = 1
+
+[node name="port_gun_2" type="Marker3D" parent="Mounts"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -1.8, 2.1, 0.8)
+script = ExtResource("1_mount")
+mount_id = &"port_gun_2"
+categories = PackedStringArray("weapon")
+max_size = 1
+
+[node name="starboard_gun_1" type="Marker3D" parent="Mounts"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 1.8, 2.1, -3.2)
+script = ExtResource("1_mount")
+mount_id = &"starboard_gun_1"
+categories = PackedStringArray("weapon")
+max_size = 1
+
+[node name="starboard_gun_2" type="Marker3D" parent="Mounts"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 1.8, 2.1, 0.8)
+script = ExtResource("1_mount")
+mount_id = &"starboard_gun_2"
+categories = PackedStringArray("weapon")
+max_size = 1
+
+[node name="bridge_top" type="Marker3D" parent="Mounts"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 4.45, 3.2)
+script = ExtResource("1_mount")
+mount_id = &"bridge_top"
+categories = PackedStringArray("utility")
+max_size = 1
+
+[node name="engine_port" type="Marker3D" parent="Mounts"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -1.3, 0.6, 8.0)
+script = ExtResource("1_mount")
+mount_id = &"engine_port"
+categories = PackedStringArray("engine")
+max_size = 2
+
+[node name="engine_starboard" type="Marker3D" parent="Mounts"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 1.3, 0.6, 8.0)
+script = ExtResource("1_mount")
+mount_id = &"engine_starboard"
+categories = PackedStringArray("engine")
+max_size = 2

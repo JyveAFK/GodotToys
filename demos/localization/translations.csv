@@ -1,0 +1,12 @@
+keys,en,fr,es,de
+TITLE,Localization demo,Démo de localisation,Demostración de localización,Lokalisierungs-Demo
+GREETING,"Hello, traveller!","Bonjour, voyageur !","¡Hola, viajero!","Hallo, Reisender!"
+WELCOME_NAME,"Welcome back, {name}.","Bon retour, {name}.","Bienvenido de nuevo, {name}.","Willkommen zurück, {name}."
+GOLD_COUNT,You have %d gold.,Vous avez %d pièces d'or.,Tienes %d de oro.,Du hast %d Gold.
+LANGUAGE,Language,Langue,Idioma,Sprache
+BUTTON_START,Start game,Commencer,Empezar,Spiel starten
+BUTTON_OPTIONS,Options,Options,Opciones,Optionen
+BUTTON_QUIT,Quit,Quitter,Salir,Beenden
+ITEM_APPLE,apple,pomme,manzana,Apfel
+ITEM_APPLES,apples,pommes,manzanas,Äpfel
+ADD_APPLE,Add an apple,Ajouter une pomme,Añadir una manzana,Apfel hinzufügen

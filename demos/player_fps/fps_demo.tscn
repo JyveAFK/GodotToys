@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demos/player_fps/fps_demo.gd" id="1_demo"]
+
+[node name="FPSDemo" type="Node3D"]
+script = ExtResource("1_demo")

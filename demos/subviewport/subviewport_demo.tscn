@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demos/subviewport/subviewport_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://demos/subviewport/diorama.tscn" id="2_diorama"]
+[ext_resource type="PackedScene" path="res://demos/subviewport/hud_panel.tscn" id="3_hud"]
+
+[node name="SubViewportDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="TVViewport" type="SubViewport" parent="."]
+own_world_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Diorama" parent="TVViewport" instance=ExtResource("2_diorama")]
+
+[node name="HUDViewport" type="SubViewport" parent="."]
+disable_3d = true
+transparent_bg = true
+size = Vector2i(512, 320)
+render_target_update_mode = 4
+
+[node name="HUDPanel" parent="HUDViewport" instance=ExtResource("3_hud")]
