@@ -3,9 +3,9 @@ extends Node
 ## Reuses instances instead of creating/freeing them (bullets, particles,
 ## damage numbers). instantiate()+queue_free() every shot causes stutter.
 ##
-##   @onready var pool: ObjectPool = $BulletPool   (scene = bullet.tscn)
-##   var b := pool.acquire()       # get an inactive instance
-##   ...later, from the bullet...  pool.release(self)
+##   @onready var nodPool: ObjectPool = $BulletPool   (resScene = bullet.tscn)
+##   var nodBullet := nodPool.acquire()       # get an inactive instance
+##   ...later, from the bullet...  nodPool.release(self)
 ##
 ## Pooled scenes can implement on_acquire()/on_release() to reset themselves.
 

@@ -3,7 +3,7 @@ extends Node
 ## Reusable day/night controller. Point it at a DirectionalLight3D and a
 ## WorldEnvironment that uses a ProceduralSkyMaterial.
 ##
-##   time_of_day: 0..24 hours. 6 = sunrise, 12 = noon, 18 = sunset.
+##   fltTimeOfDay: 0..24 hours. 6 = sunrise, 12 = noon, 18 = sunset.
 ##   Sun pitch follows the time; colours/energy are sampled from Gradients /
 ##   Curves, which you could also author in the Inspector (@export them).
 ##   Emits signals other systems hook into (lamps, NPC schedules, shops).

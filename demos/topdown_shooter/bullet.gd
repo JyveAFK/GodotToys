@@ -3,8 +3,8 @@ extends Hitbox2D
 ## Pooled projectile. A Hitbox2D that also moves and dies on walls.
 ##
 ## Lifecycle with ObjectPool:
-##   pool.acquire() -> fire(pos, dir) -> flies -> hits something or times out
-##   -> _despawn() -> pool.release(self) -> invisible + disabled until reused.
+##   nodPool.acquire() -> fire(vc2From, vc2Direction) -> flies -> hits something or times out
+##   -> _despawn() -> nodPool.release(self) -> invisible + disabled until reused.
 
 @export var fltSpeed := 900.0
 @export var fltLifetime := 1.2

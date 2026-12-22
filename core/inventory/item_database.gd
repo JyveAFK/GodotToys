@@ -1,7 +1,7 @@
 class_name ItemDatabase
 ## Looks up ItemData resources by id. Scans a folder once, then caches.
 ##
-##   var potion := ItemDatabase.get_item(&"potion")
+##   var resPotion := ItemDatabase.get_item(&"potion")
 ##
 ## Save files store item *ids* (strings), never resources, and resolve them here
 ## on load. That keeps saves small and survives you editing the .tres files.

@@ -6,10 +6,10 @@ extends RefCounted
 ## same inventory can be shown in a grid, a hotbar, a shop... and tested
 ## without any scene (see tests/run_tests.gd).
 ##
-##   var inv := Inventory.new(20)
-##   var leftover := inv.add_item(ItemDatabase.get_item(&"wood"), 15)
-##   inv.remove_item(&"wood", 5)
-##   inv.changed.connect(_refresh)
+##   var objInv := Inventory.new(20)
+##   var intLeftover := objInv.add_item(ItemDatabase.get_item(&"wood"), 15)
+##   objInv.remove_item(&"wood", 5)
+##   objInv.changed.connect(_refresh)
 
 signal changed  ## Any slot changed. UI listens to this and redraws.
 signal item_added(item: ItemData, amount: int)

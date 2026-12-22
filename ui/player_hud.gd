@@ -3,11 +3,11 @@ extends CanvasLayer
 ## Minimal first-person HUD built in code: crosshair, interaction prompt,
 ## optional health bar and a centre "toast" message.
 ##
-##   var hud := PlayerHUD.new()
-##   add_child(hud)
-##   hud.connect_player(player)          # prompt follows player's target
-##   hud.connect_health(health_component)
-##   hud.toast("Picked up a key")
+##   var nodHud := PlayerHUD.new()
+##   add_child(nodHud)
+##   nodHud.connect_player(nodPlayer)          # prompt follows player's target
+##   nodHud.connect_health(nodHealth)
+##   nodHud.toast("Picked up a key")
 
 var nodPrompt := Label.new()
 var nodCrosshair := Control.new()

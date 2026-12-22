@@ -3,7 +3,7 @@ extends Node
 ## Node-based finite state machine. Child nodes extending State are the states.
 ##
 ##   Enemy (CharacterBody3D)
-##   └─ StateMachine   (initial_state = Patrol)
+##   └─ StateMachine   (nodInitialState = Patrol)
 ##      ├─ Patrol      (extends State)
 ##      ├─ Chase
 ##      └─ Attack

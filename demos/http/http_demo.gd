@@ -1,16 +1,16 @@
 extends Control
 ## HTTP requests with the HTTPRequest node.
 ##
-##   var http := HTTPRequest.new(); add_child(http)
-##   http.request_completed.connect(_on_done)
-##   http.request(url, headers, HTTPClient.METHOD_GET)
-##   _on_done(result, response_code, headers, body: PackedByteArray)
+##   var nodHttp := HTTPRequest.new(); add_child(nodHttp)
+##   nodHttp.request_completed.connect(_on_done)
+##   nodHttp.request(strUrl, strHeaderArray, HTTPClient.METHOD_GET)
+##   _on_done(intResult, intResponseCode, strHeaderArray, intBodyArray: PackedByteArray)
 ##
 ## Always check BOTH `result` (did the connection work? RESULT_SUCCESS) and
 ## `response_code` (did the server say 200?). Use one HTTPRequest per
 ## concurrent request - a node can only run one request at a time.
-## For POSTing JSON: http.request(url, ["Content-Type: application/json"],
-##                                HTTPClient.METHOD_POST, JSON.stringify(data))
+## For POSTing JSON: nodHttp.request(strUrl, ["Content-Type: application/json"],
+##                                   HTTPClient.METHOD_POST, JSON.stringify(dicData))
 
 const API_URL := "https://api.github.com/repos/godotengine/godot"
 const IMAGE_URL := "https://raw.githubusercontent.com/godotengine/godot/master/icon.png"

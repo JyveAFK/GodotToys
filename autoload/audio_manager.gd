@@ -11,8 +11,8 @@ extends Node
 ##   * Generating an AudioStreamWAV in code (no audio files needed).
 ##
 ##   AudioManager.play_sfx(AudioManager.beep(880.0, 0.08))
-##   AudioManager.play_sfx_3d(stream, global_position)
-##   AudioManager.play_music(stream, 1.5)
+##   AudioManager.play_sfx_3d(resStream, global_position)
+##   AudioManager.play_music(resStream, 1.5)
 
 const SFX_POOL_SIZE := 12
 

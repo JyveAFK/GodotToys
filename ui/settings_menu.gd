@@ -3,9 +3,9 @@ extends VBoxContainer
 ## Reusable settings UI built in code, backed by the Settings autoload.
 ## Tabs: Audio, Video, Controls (key remapping), Gameplay.
 ##
-##   var menu := SettingsMenu.new()
-##   menu.back_pressed.connect(...)
-##   add_child(menu)
+##   var nodMenu := SettingsMenu.new()
+##   nodMenu.back_pressed.connect(...)
+##   add_child(nodMenu)
 ##
 ## Remapping flow: click an action's button -> it shows "Press a key..." ->
 ## the next key/mouse press in _input() becomes the new binding (Esc cancels).

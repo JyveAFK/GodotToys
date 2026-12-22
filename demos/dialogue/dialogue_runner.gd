@@ -4,11 +4,11 @@ extends RefCounted
 ## whatever this emits. That split lets you test dialogue without a scene and
 ## reuse the runner for speech bubbles, a phone UI, etc.
 ##
-##   var runner := DialogueRunner.new()
-##   runner.line_shown.connect(...)       # speaker, text, choices
-##   runner.start("res://demos/dialogue/merchant.json")
-##   runner.advance()                     # for nodes without choices
-##   runner.choose(i)                     # pick one of the visible choices
+##   var objRunner := DialogueRunner.new()
+##   objRunner.line_shown.connect(...)       # speaker, text, choices
+##   objRunner.start("res://demos/dialogue/merchant.json")
+##   objRunner.advance()                     # for nodes without choices
+##   objRunner.choose(intIndex)              # pick one of the visible choices
 ##
 ## Conditions (all strings, so they live happily in JSON):
 ##   flag:x  !flag:x  gold>=10  gold<5  has_item:gem  !has_item:gem

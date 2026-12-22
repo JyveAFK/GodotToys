@@ -4,9 +4,9 @@ extends MeshInstance3D
 ## colours it by height, builds matching collision, and scatters trees with a
 ## MultiMeshInstance3D (thousands of instances in a single draw call).
 ##
-##   var t := TerrainGenerator.new()
-##   t.size = 64; t.resolution = 128; t.height = 8.0
-##   add_child(t)  # generates in _ready; call generate() again after changes
+##   var nodTerrain := TerrainGenerator.new()
+##   nodTerrain.fltSize = 64; nodTerrain.intResolution = 128; nodTerrain.fltHeight = 8.0
+##   add_child(nodTerrain)  # generates in _ready; call generate() again after changes
 
 signal generated(vertex_count: int, ms: int)
 
